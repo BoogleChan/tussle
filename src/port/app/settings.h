@@ -109,6 +109,7 @@ struct Settings {
   int ai_ports() const { int m = 0; for (int i = 0; i < 4; ++i) if (!ai_models[i].empty()) m |= 1 << i; return m; }
   std::string ai_names[4];
   bool rumble = true;
+  bool auto_update = true;         // new releases are downloaded while the launcher is open and put in at the next start (runtime/online/updater.h)
   bool background_input = true;    // controllers keep playing while another window has focus
   // Slippi optional codes (presentation only, and the same as Slippi Dolphin's own switches).
   bool pal_stock_icons = false;

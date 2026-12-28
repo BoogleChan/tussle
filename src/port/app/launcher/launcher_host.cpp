@@ -53,6 +53,8 @@
 #include "replay_library.h"
 #include "slippi_account.h"
 #include "typing_keys.h"
+#include "update_popup.h"
+#include "updater.h"
 #include "window.h"
 #include "yg_log.h"
 #include "yg_session.h"
@@ -1247,6 +1249,13 @@ struct MenuFrameTimes {
   }
 };
 
+// "UPDATING" over the launcher's pages (run); none over the game: nothing is downloaded there.
+UpdatePopup* g_update_popup = nullptr;
+bool updating() {
+  static const bool show = std::getenv("MELEE_SHOW_UPDATING") != nullptr;   // to look at it without a release
+  return show || online::update::status().state == online::update::State::Downloading;
+}
+
 // Runs the menu until it has an outcome: the frame loop of both the launcher and the in-game menu.
 Outcome menu_loop(Menu& menu, Canvas& canvas, HWND hwnd, std::string* page) {
   host::window_take_escape();   // an Esc from before the menu does not count
@@ -1291,6 +1300,7 @@ Outcome menu_loop(Menu& menu, Canvas& canvas, HWND hwnd, std::string* page) {
     const double draw_from = seconds();
     canvas.begin_frame();
     menu.draw(canvas);
+    if (g_update_popup) g_update_popup->draw(canvas, updating(), now);
     replay_audio::drawn();
     const double drawn = seconds();
     gx::release_picture();   // a picture held while the game changed screens (the lobby's): this frame shows
@@ -1331,6 +1341,8 @@ Result run(app::Settings& settings, const std::string& settings_path, void* hwnd
   Result result;
   Environment env = make_environment(settings, settings_path, hwnd, version, crt_status);
   Canvas canvas;
+  UpdatePopup popup;   // before the menu: the pages hand back only what was loaded after them
+  if (settings.auto_update && !popup.load(canvas, env.disc_file)) host::log("launcher: no window for updates (NtAppro could not be read)");
   Menu menu(settings, env);
   if (!menu.load(canvas)) {
     host::log("launcher: the disc's font could not be read; starting the game");
@@ -1339,7 +1351,9 @@ Result run(app::Settings& settings, const std::string& settings_path, void* hwnd
   host::log("launcher: Melee's font and %d of %d menu pieces from the disc (%u KB)", menu.art().loaded, menu.art().wanted,
             canvas.memory_used() / 1024);
   menu.open_page(start_page.empty() ? "main" : start_page);
+  g_update_popup = &popup;
   result.outcome = menu_loop(menu, canvas, (HWND)hwnd, &result.page);
+  g_update_popup = nullptr;
   replay_audio::end();
   host::log("launcher: %s", result.outcome == Outcome::Play ? "play" : result.outcome == Outcome::Quit ? "quit" : "restart");
   return result;

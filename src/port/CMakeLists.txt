@@ -33,7 +33,8 @@ set(MELEE_VERSION_DIR "${CMAKE_CURRENT_BINARY_DIR}/version")
 file(WRITE "${MELEE_VERSION_DIR}/melee_version.h.new"
   "// Made by CMake from src/VERSION and the build number. Don't edit.\n#pragma once\n"
   "#define MELEE_PORT_VERSION \"${MELEE_PORT_VERSION_SHOWN}\"\n"
-  "#define MELEE_VERSION_COMMAS ${MELEE_VERSION_COMMAS}\n")
+  "#define MELEE_VERSION_COMMAS ${MELEE_VERSION_COMMAS}\n"
+  "#define MELEE_BUILD ${MELEE_BUILD_NUMBER}\n")
 configure_file("${MELEE_VERSION_DIR}/melee_version.h.new" "${MELEE_VERSION_DIR}/melee_version.h" COPYONLY)
 message(STATUS "melee: version ${MELEE_PORT_VERSION_SHOWN}")
 
@@ -211,7 +212,8 @@ function(melee_executable name guest_target description)
     app/launcher/canvas.cpp app/launcher/hsd_model.cpp app/launcher/hsd_anim.cpp app/launcher/fighter_model.cpp app/launcher/stage_model.cpp app/launcher/match_camera.cpp app/launcher/menu_art.cpp app/launcher/menu_sounds.cpp app/launcher/launcher.cpp
     app/launcher/launcher_host.cpp app/launcher/particles.cpp app/launcher/effects.cpp app/launcher/effects_fighters.cpp app/launcher/effects_sounds.cpp app/launcher/replay_audio.cpp
     app/launcher/fighter_dynamics.cpp app/launcher/stadium_screen.cpp app/launcher/hit_detect.cpp app/launcher/match_hud.cpp app/launcher/col_anim.cpp app/launcher/effects_colanim.cpp app/launcher/effects_articles.cpp
-    app/launcher/lobby_screen.cpp app/launcher/lobby_practice.cpp app/launcher/lobby_spectate.cpp app/launcher/lobby_presets.cpp app/launcher/label_text.cpp app/launcher/tour_kit.cpp app/launcher/highlights.cpp app/launcher/event_clip.cpp app/launcher/cosmetics_ui.cpp app/launcher/select_preview.cpp app/launcher/portrait_studio.cpp app/launcher/soft_gx.cpp)
+    app/launcher/lobby_screen.cpp app/launcher/lobby_practice.cpp app/launcher/lobby_spectate.cpp app/launcher/lobby_presets.cpp app/launcher/label_text.cpp app/launcher/tour_kit.cpp app/launcher/highlights.cpp app/launcher/event_clip.cpp app/launcher/cosmetics_ui.cpp app/launcher/select_preview.cpp app/launcher/portrait_studio.cpp app/launcher/soft_gx.cpp
+    app/launcher/update_popup.cpp)
   # Both engines in one program (Settings > Game > Engine): the translated game (guest_target) and the
   # Source Port's host (app/source), which loads melee_game.dll when Native is chosen.
   target_sources(${name} PRIVATE app/source/source_host.cpp "${MELEE_NATIVE_GEN}/native_recording_codes.h"

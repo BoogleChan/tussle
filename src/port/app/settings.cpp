@@ -119,6 +119,7 @@ bool load_settings(const std::string& path, Settings& s) {
     else if (key == "audio_buffer_ms") v.audio_buffer_ms = as_int(val, 5, 200, v.audio_buffer_ms);
     else if (key == "audio_device") v.audio_device = val;
     else if (key == "volume") s.volume = as_int(val, 0, 100, s.volume);
+    else if (key == "auto_update") s.auto_update = as_bool(val);
     else if (key == "voices") s.voices = as_int(val, 0, 2, s.voices);
     else if (key == "css_style") s.css_style = as_int(val, 0, 1, s.css_style);
     else if (key == "css_pose") s.css_pose = as_int(val, 0, 4, s.css_pose);
@@ -223,6 +224,7 @@ bool save_settings(const std::string& path, const Settings& s) {
         << "audio_buffer_ms=" << v.audio_buffer_ms << "\n"
         << "audio_device=" << v.audio_device << "\n"
         << "volume=" << s.volume << "\n"
+        << "auto_update=" << s.auto_update << "\n"
         << "voices=" << s.voices << "\n"
         << "css_style=" << s.css_style << "\n"
         << "css_pose=" << s.css_pose << "\n"

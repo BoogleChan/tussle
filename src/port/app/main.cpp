@@ -38,6 +38,7 @@
 #include "state_log.h"
 #include "jukebox.h"
 #include "phillip_ai.h"
+#include "updater.h"
 #include "phillip_menu.h"
 #include "sound_menu.h"
 #include "video_menu_link.h"
@@ -554,6 +555,8 @@ static int melee_main(int argc, char** argv) {
   // The launcher runs for a player: not for tests, replays, or a restart that goes straight to play.
   const bool interactive = !automated && !headless && !hidden && !scripted;
   const bool show_launcher = interactive && !replay_given && !skip_launcher;
+  // A downloaded release goes in here, before the window, the disc or the game library: then this program starts again.
+  if (show_launcher && online::update::at_start(MELEE_BUILD)) return 0;
   // A start without a disc image asks for one; after that it is remembered (the Disc page changes it).
   // The live launcher asks every start (the last one already in the box), not on a restart it made.
   auto file_exists = [](const std::string& p) { std::error_code ec; return !p.empty() && std::filesystem::is_regular_file(std::filesystem::u8path(p), ec); };
@@ -685,7 +688,9 @@ static int melee_main(int argc, char** argv) {
   if (backend) app::screenshot_start(shots);   // after CRT pacing: off when that owns the frame tap
   launcher::set_lab_part(source_port::lab_part);   // the replay timeline: into Training CE's Lab
   if (show_launcher && full_launcher && backend) {
+    online::update::launcher_opened(settings.auto_update);   // looks for a release while the launcher is open, never in a game
     const launcher::Result chosen = launcher::run(settings, settings_path, hwnd, launcher_page, MELEE_PORT_VERSION, crt.status);
+    online::update::launcher_closed();
     if (chosen.outcome == launcher::Outcome::Quit) {
       app::save_settings(settings_path, settings);
       app::crt_stop();
