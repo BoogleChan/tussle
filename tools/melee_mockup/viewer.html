@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pack viewer</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#12121a;color:#eceaf2;font:15px/1.5 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px;max-width:1280px;margin:auto}
+canvas{width:100%;aspect-ratio:4/3;background:#000;display:block}label{display:block;margin:10px 0}select,input{font:inherit;width:100%}input[type=checkbox]{width:auto}
+pre{font-size:12px;white-space:pre-wrap;max-height:46vh;overflow:auto}
+</style></head><body><main>
+<div><canvas id="c" width="1280" height="960"></canvas><label>Frame <output id="fo">0</output><input id="f" type="range" min="0" max="100" value="0"></label></div>
+<div><label>Model <select id="m"></select></label><label>Joint shown <select id="j"></select></label>
+<label>Size <input id="s" type="range" min="-3" max="3" step=".05" value="0"></label>
+<label><input id="play" type="checkbox" checked> Play</label><label><input id="fog" type="checkbox"> Fog</label><label><input id="grey" type="checkbox"> Grey behind</label><pre id="info"></pre></div>
+</main>
+<!-- Every model of the pack beside it: pick one, scrub its frames, show one joint. For finding a part's model and frame. -->
+<script src="pack.js"></script><script src="hsd.js"></script><script src="kit.js"></script>
+<script>
+const $=id=>document.getElementById(id);let list=[],now=null,frame=0;
+const last=m=>{let e=0;for(const j of m)for(const x of[j.an,...j.d.map(d=>d.an),...j.d.flatMap(d=>d.tex.map(t=>t.an))])if(x)e=Math.max(e,x.end);return e};
+const moves=x=>x?" "+x.tr.map(t=>t.k.length?t.k[0][0]+"-"+t.k[t.k.length-1][0]:"").filter((v,i,a)=>v&&a.indexOf(v)===i).join(", "):"";
+const kids=(m,i)=>{const s=new Set([i]);m.forEach((j,k)=>{if(s.has(j.p))s.add(k)});return s};
+function pick(){now=list[$("m").value];const m=now.m;$("f").max=Math.max(1,last(m));frame=0;$("j").innerHTML="<option value=-1>All</option>"+m.map((j,i)=>j.d.length?`<option value=${i}>${i}</option>`:"").join("");
+ $("info").textContent=m.map((j,i)=>`joint ${i} (in ${j.p}) at ${j.t.map(v=>+v.toFixed(2))}${j.an?"\n  moves"+moves(j.an):""}`+j.d.map((d,k)=>`\n  draw ${k}: picture ${d.tex.map(t=>t.im+" "+HSD.tex[t.im]?.w+"x"+HSD.tex[t.im]?.h).join(", ")||"none"}${d.an?" colour"+moves(d.an):""}`).join("")).join("\n")}
+$("m").onchange=pick;$("f").oninput=()=>{$("play").checked=false;frame=+$("f").value};
+window.SHOW=(scene,model,f)=>{$("m").value=list.findIndex(x=>x.s===scene&&String(x.k)===String(model));pick();$("play").checked=false;frame=f;KIT.redraw()};
+KIT.start({canvas:$("c"),press(){},ready(){for(const s in KIT.scenes){const M=KIT.scenes[s].models;for(const k in M)if(M[k])list.push({s,k,m:M[k]})}$("m").innerHTML=list.map((x,i)=>`<option value=${i}>${x.s}: ${x.k}</option>`).join("");pick()},
+ tick(){if($("play").checked){frame=frame>=+$("f").max?0:frame+1;$("f").value=frame}},
+ draw(){if($("grey").checked){gl.clearColor(.35,.35,.4,1);gl.clear(gl.COLOR_BUFFER_BIT)}$("fo").value=frame;const sc=KIT.scenes[now.s];HSD.scene(sc.cam?sc:KIT.camera);HSD.setFog($("fog").checked);const j=+$("j").value,k=Math.pow(2,+$("s").value),o={f:frame};if(k!==1)o.s=[k,k,k];if(j>=0){const keep=kids(now.m,j);o.hd=new Set(now.m.flatMap((q,i)=>keep.has(i)?[]:q.d.map((_,n)=>i+","+n)))}HSD.draw(now.m,o)}}).catch(e=>$("info").textContent=e.message);
+</script></body></html>

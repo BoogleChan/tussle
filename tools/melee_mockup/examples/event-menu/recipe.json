@@ -1,0 +1,256 @@
+{
+ "scenes": {
+  "menu": {
+   "file": "MnMaAll.usd",
+   "joints": [
+    "MenMainBack_Top",
+    "MenMainPanel_Top",
+    "MenMainConEv_Top",
+    "MenMainConTop_Top",
+    "MenMainCursor_Top",
+    "MenMainConRl_Top",
+    "MenMainCursorRl_Top",
+    "MenMainMarkEv_Top",
+    "MenMainConSo_Top",
+    "MenMainWarCmn_Top",
+    "MenMainConDf_Top",
+    "MenMainConVi_Top",
+    "MenMainConTs_Top"
+   ],
+   "camera": "ScMenMain_cam_int1_camera",
+   "lights": "ScMenMain_scene_lights",
+   "fog": "ScMenMain_fog"
+  },
+  "css": {
+   "file": "MnSlChr.usd",
+   "table": "MnSelectChrDataTable",
+   "camera": "0x0",
+   "lights": [
+    "0x4",
+    "0x8"
+   ],
+   "fog": "0xC",
+   "at": {
+    "menu": "0x40"
+   },
+   "keep": {
+    "menu": [
+     166
+    ]
+   }
+  }
+ },
+ "font": true,
+ "characters": true,
+ "extra": "extra.py",
+ "fighters": {
+  "Fox": {
+   "code": "Fx",
+   "match": [
+    "Wait1",
+    "Dash",
+    "Run",
+    "JumpF",
+    "Fall",
+    "Landing",
+    "EscapeAir",
+    "FallSpecial",
+    "LandingFallSpecial",
+    "Turn",
+    "SquatWait",
+    "GuardOn",
+    "Guard",
+    "GuardOff",
+    "GuardDamage",
+    "AttackAirN",
+    "AttackAirB",
+    "AttackAirHi",
+    "LandingAirN",
+    "LandingAirB",
+    "AttackHi4",
+    "AttackHi3",
+    "AttackS4",
+    "Catch",
+    "CatchWait",
+    "CatchAttack",
+    "ThrowHi",
+    "DamageFlyN",
+    "DamageFlyHi",
+    "DamageN2",
+    "DamageHi2",
+    "DamageAir2",
+    "DamageFlyTop",
+    "DownBoundU",
+    "DownWaitU",
+    "DownStandU",
+    "Passive",
+    "PassiveStandF",
+    "PassiveStandB",
+    "PassiveWall",
+    "CliffCatch",
+    "CliffWait",
+    "SpecialLwStart",
+    "SpecialLwLoop",
+    "SpecialLwEnd",
+    "SpecialAirLwStart",
+    "SpecialAirLwLoop",
+    "SpecialAirLwEnd",
+    "SpecialAirSStart",
+    "SpecialAirS",
+    "SpecialAirSEnd",
+    "SpecialHiHoldAir",
+    "SpecialHi",
+    "SpecialAirNStart",
+    "SpecialAirNLoop",
+    "SpecialAirNEnd",
+    "CapturePulledHi",
+    "CaptureWaitHi",
+    "CaptureDamageHi",
+    "CaptureCut",
+    "JumpAerialF",
+    "Pass",
+    "MissFoot",
+    "Attack11",
+    "AttackDash",
+    "AttackLw4"
+   ]
+  },
+  "Marth": {
+   "code": "Ms",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Dash",
+    "Run",
+    "JumpF",
+    "Fall",
+    "Landing",
+    "AttackLw3",
+    "AttackS4",
+    "AttackAirF",
+    "LandingAirF",
+    "AttackAirHi",
+    "SpecialAirHi",
+    "SpecialHi",
+    "SpecialLw",
+    "SpecialLwHit",
+    "Catch",
+    "CatchWait",
+    "CatchAttack",
+    "Guard",
+    "GuardOn",
+    "GuardDamage",
+    "DamageFlyN",
+    "DamageN2",
+    "DamageFlyHi",
+    "DamageHi2",
+    "CaptureCut",
+    "Attack11",
+    "DownWaitU",
+    "DownBoundU",
+    "EscapeAir"
+   ]
+  },
+  "Falco": {
+   "code": "Fc",
+   "match": [
+    "Wait1",
+    "Dash",
+    "AttackLw4",
+    "SpecialNStart",
+    "SpecialNLoop",
+    "SpecialNEnd",
+    "JumpF",
+    "Fall",
+    "Landing",
+    "DamageFlyN",
+    "DamageFlyHi",
+    "DamageN2",
+    "DamageHi2",
+    "SpecialAirNStart",
+    "SpecialAirNLoop",
+    "SpecialAirNEnd",
+    "DownBoundU",
+    "DownWaitU",
+    "PassiveStandF",
+    "PassiveStandB",
+    "Passive",
+    "SpecialAirSStart",
+    "SpecialAirS",
+    "SpecialAirSEnd",
+    "CliffCatch",
+    "CliffWait",
+    "SpecialLwStart",
+    "SpecialLwLoop",
+    "SpecialLwEnd",
+    "PassiveWall",
+    "SpecialHiHoldAir",
+    "SpecialHi"
+   ]
+  },
+  "Peach": {
+   "code": "Pe",
+   "match": [
+    "Wait1",
+    "JumpF",
+    "Fuwafuwa",
+    "AttackAirF",
+    "AttackAirB",
+    "AttackAirN",
+    "LandingAirF",
+    "Landing",
+    "Fall",
+    "DamageN2",
+    "DamageFlyN",
+    "DamageFlyHi",
+    "EscapeAir"
+   ]
+  },
+  "Falcon": {
+   "code": "Ca",
+   "match": [
+    "Wait1",
+    "Dash",
+    "Run",
+    "JumpF",
+    "Fall",
+    "Landing",
+    "Catch",
+    "CatchWait",
+    "ThrowLw",
+    "AttackAirF",
+    "LandingAirF",
+    "AttackAirHi",
+    "LandingAirHi",
+    "DamageN2",
+    "DamageFlyN",
+    "Passive"
+   ]
+  },
+  "Sheik": {
+   "code": "Sk",
+   "match": [
+    "Wait",
+    "Dash",
+    "Run",
+    "RunBrake",
+    "Catch",
+    "CatchWait",
+    "CatchDash",
+    "AttackHi3",
+    "ThrowLw",
+    "Attack11"
+   ]
+  }
+ },
+ "effects": {
+  "spark12": {
+   "file": "EfCoData.dat",
+   "root": "effCommonDataTable",
+   "frames": "spark12.json"
+  }
+ }
+}

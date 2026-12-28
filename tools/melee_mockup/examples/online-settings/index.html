@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Online settings: mockup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#07070f;color:#eceaf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 130px)*4/3 + 32px));margin:0 auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;outline:0}
+canvas:focus-visible{box-shadow:0 0 0 2px #ffcb4b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+button{font:inherit;color:inherit;background:#2d2630;border:1px solid #4a4356;border-radius:6px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffcb4b;outline-offset:2px}
+p{color:#a19dad;margin:8px 0}#err{color:#ff9c8a}
+</style></head><body><main>
+<canvas id="c" width="1280" height="960" tabindex="0" aria-label="The mockup, played with the arrow keys, Enter and Escape"></canvas>
+<p id="err" role="status"></p>
+<div class="bar" id="pad"></div>
+<div class="bar"><button data-from="online">Start on Online Play</button><button data-from="options">Start on Options</button><button id="ok">Approve the YouGame code</button><button id="late">Let the code run out</button><button id="found">Slippi Launcher: signed in</button></div>
+<p>The same page opens from Online Play, as Settings, and from Options, as Online. Press A on it.</p>
+<p>In Delay, Y opens a full screen where you press A and see both delays. Hold B to leave it. CRT Recomp has YouGame's sign-in: two of the buttons above stand in for the page in your browser. The last one says whether Slippi Launcher has an account for Log in to find.</p>
+<p>The name PLUM, its ping and its message are made up. Its skin is one of Fox's own costumes, standing in for one a player made.</p>
+<p>Keyboard: arrows, Enter for A, Esc for B, X and Y.</p>
+</main>
+<script src="pack.js"></script><script src="hsd.js"></script><script src="kit.js"></script><script src="mockup.js"></script>
+<script>
+const pad=document.getElementById("pad"),B=[["left","◀"],["up","▲"],["down","▼"],["right","▶"],["a","A"],["b","B"],["x","X"],["y","Y"]];
+pad.innerHTML=B.map(([b,n])=>`<button data-b="${b}" aria-label="${b}">${n}</button>`).join("");
+pad.addEventListener("pointerdown",e=>{const b=e.target.dataset.b;if(b){MOCKUP.hold(b,true);MOCKUP.press(b)}});
+for(const n of["pointerup","pointerleave","pointercancel"])pad.addEventListener(n,()=>B.forEach(([b])=>MOCKUP.hold(b,false)));
+pad.addEventListener("click",e=>{if(e.detail===0&&e.target.dataset.b)MOCKUP.press(e.target.dataset.b)});
+document.querySelectorAll("[data-from]").forEach(b=>b.onclick=()=>MOCKUP.start(b.dataset.from));
+document.getElementById("ok").onclick=()=>MOCKUP.browser(true);document.getElementById("found").onclick=e=>{MOCKUP.SL.found=MOCKUP.SL.found===false;e.target.textContent="Slippi Launcher: "+(MOCKUP.SL.found?"signed in":"signed out")};document.getElementById("late").onclick=()=>MOCKUP.browser(false);
+const K={Escape:"b",Backspace:"b"};addEventListener("keydown",e=>{if(K[e.key])MOCKUP.hold(K[e.key],true)});addEventListener("keyup",e=>{if(K[e.key])MOCKUP.hold(K[e.key],false)});addEventListener("blur",()=>MOCKUP.hold("b",false));
+let padB=false;KIT.start({canvas:document.getElementById("c"),scene:"menu",tick(){const p=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.buttons.length>9),on=!!(p&&p.buttons[1].pressed);if(on!==padB){padB=on;MOCKUP.hold("b",on)}MOCKUP.tick()},draw:MOCKUP.draw,press:b=>MOCKUP.press(b)}).catch(e=>document.getElementById("err").textContent=e.message);
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CPU window mockup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#07070f;color:#eceaf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 130px)*4/3 + 32px));margin:0 auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;outline:0}
+canvas:focus-visible{box-shadow:0 0 0 2px #ffcb4b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+button{font:inherit;color:inherit;background:#2d2630;border:1px solid #4a4356;border-radius:6px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffcb4b;outline-offset:2px}
+p{color:#a19dad;margin:8px 0}#err{color:#ff9c8a}
+</style></head><body><main>
+<canvas id="c" width="1280" height="960" tabindex="0" aria-label="The mockup, played with the arrow keys, Enter and Escape"></canvas>
+<p id="err" role="status"></p>
+<div class="bar" id="pad"></div>
+<div class="bar"><button id="fighter">Change this port's fighter (X)</button><button id="later" aria-pressed="false">Show 20XX CPU: off</button><button id="none" aria-pressed="false">No AIs downloaded: off</button><button id="offline" aria-pressed="false">Server unreachable: off</button></div>
+<p>Port 2 is a CPU and the hand is over its name tag. Press A to pick its CPU type. Up goes to the level slider (A picks it up), then to the CPU tab, which changes HMN, CPU and N/A as in Melee. Left and Right go to the other ports, yours too.</p>
+<p>Controller, or keyboard: arrows, Enter A, Esc B, X, S START. The AIs, their sizes and versions are from the real lists. Which ones are downloaded, and the player names, are samples. Downloads run faster than real ones.</p>
+</main>
+<script src="pack.js"></script><script src="pics.js"></script><script src="hsd.js"></script><script src="kit.js"></script><script src="mockup.js"></script>
+<script>
+document.getElementById("pad").innerHTML=[["left","◀"],["up","▲"],["down","▼"],["right","▶"],["a","A"],["b","B"],["start","START"]].map(([b,n])=>`<button data-b="${b}" aria-label="${b}">${n}</button>`).join("");
+document.getElementById("pad").onclick=e=>{if(e.target.dataset.b)MOCKUP.press(e.target.dataset.b,1)};
+const $=id=>document.getElementById(id),flip=(b,on,t)=>{b.setAttribute("aria-pressed",on);b.textContent=t+": "+(on?"on":"off")};
+$("fighter").onclick=()=>MOCKUP.fighter();
+$("later").onclick=e=>{if(MOCKUP.win.on)return;MOCKUP.show.later=!MOCKUP.show.later;flip(e.target,MOCKUP.show.later,"Show 20XX CPU")};
+$("none").onclick=e=>{if(MOCKUP.win.on)return;const on=e.target.getAttribute("aria-pressed")!=="true";MOCKUP.AIS.forEach(a=>{if(a.first===undefined)a.first=a.have;a.have=!on&&a.first;a.get=-1;a.fail=false});MOCKUP.ports.forEach(p=>p.ai="*");flip(e.target,on,"No AIs downloaded")};
+$("offline").onclick=e=>{MOCKUP.show.offline=!MOCKUP.show.offline;flip(e.target,MOCKUP.show.offline,"Server unreachable")};
+KIT.start(Object.assign({canvas:document.getElementById("c"),scene:"tour1"},MOCKUP)).catch(e=>document.getElementById("err").textContent=e.message||String(e));
+</script></body></html>

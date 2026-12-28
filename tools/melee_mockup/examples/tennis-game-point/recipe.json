@@ -1,0 +1,99 @@
+{
+ "scenes": {
+  "hud": {
+   "file": "IfAll.usd",
+   "scene": "ScInfDmg_scene_data"
+  },
+  "mrk": {
+   "file": "IfAll.usd",
+   "list": "DmgMrk_scene_models"
+  },
+  "num": {
+   "file": "IfAll.usd",
+   "list": "DmgNum_scene_models"
+  },
+  "cnt": {
+   "file": "IfAll.usd",
+   "list": "ScInfCnt_scene_models"
+  },
+  "tim": {
+   "file": "IfAll.usd",
+   "list": "ScInfTim_scene_models"
+  },
+  "stc": {
+   "file": "IfAll.usd",
+   "list": "Stc_scemdls"
+  },
+  "pnl": {
+   "file": "GmRst.usd",
+   "scene": "pnlsce"
+  },
+  "tou": {
+   "file": "GmTou3p.usd",
+   "scene": "ScGamTour_scene_data",
+   "models": [
+    0,
+    2
+   ]
+  },
+  "app": {
+   "file": "NtAppro.usd"
+  }
+ },
+ "font": true,
+ "characters": true,
+ "fighters": {
+  "2": {
+   "code": "Fx",
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Lose"
+   ],
+   "parts": {
+    "0": 0
+   }
+  },
+  "9": {
+   "code": "Ms",
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Lose"
+   ],
+   "parts": {
+    "0": 0,
+    "1": 0
+   }
+  },
+  "11": {
+   "code": "Ns",
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Lose"
+   ],
+   "parts": {
+    "0": 0
+   }
+  },
+  "6": {
+   "code": "Lk",
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Lose"
+   ],
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   }
+  }
+ },
+ "extra": "extra.py"
+}

@@ -1,0 +1,123 @@
+slippi-crt-recomp
+Super Smash Bros. Melee NTSC 1.02 as a native Windows program by static recompilation, for CRTs
+at the lowest latency, with Slippi online. A modified version of Melee Unlocked.
+
+This source code includes no part of the game: the game's code is translated from the player's own
+disc when the program is built, and the game's data is read from that disc when it runs. The Source
+Port's game library is compiled from the public Melee decompilation (doldecomp/melee), which the build
+fetches. This repository holds changes to it (src/sourceport/patches), which quote the lines around them.
+
+Melee Unlocked
+Copyright (C) 2026 Hero88go and the Melee Unlocked contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details. You should have received a copy of the GNU General Public
+License along with this program (LICENSE). If not, see <https://www.gnu.org/licenses/>.
+
+Source files whose header names another project keep that project's notice (for example
+GPL-2.0-or-later for code ported from Dolphin and Slippi Ishiiruka); those terms are compatible
+with version 3 of the GPL.
+
+Modifications: built from Melee Unlocked's static recompilation (fork point 0.9.201). Melee Unlocked
+1.0.95's Source Port game library is included unchanged in src/sourceport (with its patches to the
+decomp, and the tools and host interface headers it builds with: tools/prepare_native_sources.py,
+tools/tmce, tools/fma_exact, src/port/runtime/abi). Not included: its D3D12 renderer, upscalers and ray tracing, mods, and the Linux and macOS builds.
+Added or rewritten here: the CRT display module (src/crt: frame delay on the beam, Switchres modes,
+the Vulkan presenter, Groovy MiSTer output), a controller-first launcher with a replay browser and
+replay preview drawn from the player's own disc, the in-game menu, Phillip's AI integration, the
+CRT beam simulator, and a YouGame online client of its own (src/port/runtime/online). The program
+entry point and the build files were rewritten.
+
+
+Third-party components
+Paths are in the source repository.
+
+Built into the program:
+- ENet (MIT): port/third_party/enet/LICENSE
+- libusb (LGPL-2.1-or-later): port/third_party/libusb/COPYING
+- Vulkan-Headers (Apache-2.0 OR MIT): port/third_party/vulkan-headers/LICENSE.md
+- JSON for Modern C++ (MIT): notice at the top of port/third_party/nlohmann/json.hpp
+- SlippiLib (GPL-2.0-or-later, from Slippi Ishiiruka): port/third_party/slippilib
+- Switchres (GPL-2.0-or-later, Copyright 2010-2021 Chris Kennedy, Antonio Giner, Alexandre Wodarczyk, Gil Delescluse;
+  https://github.com/antonioginer/switchres): third_party/switchres
+- libopus 1.5.2 (BSD 3-clause): port/third_party/opus/LICENSE
+- dr_mp3 and dr_flac by David Reid (public domain or MIT-0): notice at the end of each file in port/third_party/dr_libs
+- stb_vorbis by Sean Barrett (public domain or MIT): notice at the end of port/third_party/stb/stb_vorbis.c
+- Steinberg ASIO SDK 2.3.4 host files (ASIO output): asio.cpp, asio.h, asiosys.h and iasiodrv.h
+  under the SDK's GPL Version 3 option (port/third_party/asio/LICENSE.txt); asiodrivers, asiolist
+  and ginclude under a BSD-3-Clause style notice (port/third_party/asio/NOTICE-BSD.txt). ASIO is a
+  registered trademark of Steinberg Media Technologies GmbH.
+
+Code ported or adapted from other projects:
+- Dolphin (GPL-2.0-or-later): GX shader generation, AX audio emulation, the fres and frsqrte
+  tables, the GameCube adapter protocol
+- Slippi Ishiiruka (GPL-2.0-or-later): the Slippi EXI device, online play, replay playback
+- Slippi's game code, slippi-ssbm-asm (GPL-3.0): the Slippi codes built into the recompilation
+- Slippi's Rust extensions (published with the GPL version 2 text): the music player and game
+  reporting
+- SSBM Nucleus and slippi-js (Project Slippi): the rules our combo finder follows; no code of theirs
+- hps_decode (MIT): docs/licenses/hps_decode-MIT.txt
+- DSP coefficients: docs/licenses/dsp-coefficients.txt
+- BIZ UDPGothic Bold (SIL Open Font License 1.1; Copyright 2022 The BIZ UDGothic Project Authors,
+  Morisawa Inc.): the letters Melee's rules labels lack, drawn from it at the disc letters' size
+  into src/sourceport/game/include/mu_label_glyphs.h by tools/label_glyphs.py (pictures, not the font);
+  also the big line's letters the stage select's name plates lack (mu_stage_glyphs.h, tools/stage_name_glyphs.py)
+- PhobGCC (GPL-3.0, https://github.com/PhobGCC/PhobGCC-SW), by Phobos132, FrostSSBM, CarVac, NiceMitch and the
+  PhobGCC contributors, through Melee Unlocked's port of it (GPL-3.0-only): the stick calibration
+  in tools/melee_mockup/examples/controllers-menu/mockup.js, and the stick filters (snapback, waveshaping, smoothing)
+  in src/sourceport/game/shim/mu_phob_filter.c (GPL-3.0-only), which draws what a Phob's setting does
+- Dolphin (GPL-2.0-or-later): how a stick is calibrated and a trigger mapped (ControllerEmu's StickGate and MixedTriggers),
+  written new after it in the same mockup.js
+- b0xx-ahk (MIT, Copyright (c) 2016 tlandegger, https://github.com/agirardeau/b0xx-ahk): the keyboard's first keys, in the same
+  mockup.js; HayBox (GPL-3.0, https://github.com/JonnyHaystack/HayBox): where a box's buttons are, from its picture
+- The same three (Dolphin's way of calibrating a stick, b0xx-ahk's first keys, where HayBox's buttons are) are in the game's
+  Options > Controllers too: src/port/runtime/host/pad_shape.h, input_bindings.h, src/sourceport/game/shim/mu_controllers_*.c
+- Training Mode - Community Edition by UnclePunch and the TM-CE contributors
+  (https://github.com/AlexanderHarrison/TrainingMode-CommunityEdition; its repository carries no license), with Melee
+  Unlocked's native port of it: Training CE, in src/sourceport/game/training_ce; docs/licenses/training-mode-ce.txt
+- Blur Busters CRT beam simulator (MIT, Copyright 2024 Mark Rejhon and Timothy Lottes): notice in
+  src/port/runtime/gx/beam_shader.h
+- Groovy MiSTer by psakhis: the network protocol src/crt/include/crt/groovy_mister.h speaks, written new
+- The Akaneia Build by Team Akaneia (https://github.com/akaneia/akaneia-build; its repositories carry no license): Tag
+  Mode's arrow, Turbo Mode's flash, and Volleyball Mode's court, ball and sounds, in src/sourceport/game/akaneia/assets/;
+  the three modes' rules are written new in C after theirs (Volleyball's from Melee Unlocked's reading of it)
+- Smash Remix by JSsixtyfour and contributors (https://github.com/JSsixtyfour/smashremix; its repository carries no
+  license): Smashketball, Soccer, King of the Hill and Random Knockback. The rules and the ball are written new in C after theirs, the courts are made new to
+  theirs' shapes and layout (tools/court_builder/), and the ball's and buzzer's sounds are theirs, in
+  src/sourceport/game/remix/assets/
+- libwebp 1.5.0 (BSD 3-clause, Copyright (c) 2010 Google Inc.; src/port/third_party/libwebp/COPYING, PATENTS), its
+  decoder only: the WebP pictures SSBM Nucleus shows for its stage skins and effects (src/port/runtime/cosmetics/webp_file.cpp)
+- SSBM Nucleus (https://ssbmnucleus.net, Ottawa Studios LLC): Data > Cosmetics lists and downloads its members'
+  costumes, stage skins and effects through its public interface, when the player chooses them. Nothing of theirs is
+  shipped; each stays its maker's, who is named on its page in the menu
+- Melee CSProject by AeonSSB (https://github.com/AeonSSB/Melee-CSProject; its repository carries no license): the
+  poses, cameras and lamps of the character select portraits, as numbers read from its Blender scenes by
+  tools/cosmetics/csp_poses.py into src/port/runtime/cosmetics/portrait_poses.inc, for portraits drawn from a skin's
+  own model; none of its scenes, models or pictures
+- BIZ UDPMincho Medium (SIL Open Font License 1.1; Copyright 2022 The BIZ UDMincho Project Authors,
+  Morisawa Inc.): the small line's letters the stage select's name plates lack, drawn from it at the plates'
+  size into src/sourceport/game/include/mu_stage_glyphs.h by tools/stage_name_glyphs.py (pictures, not the font)
+- Misaki Gothic 2nd, 8x8 dot Japanese font (Copyright (C) 2002-2021 Num Kadoma; free software: unlimited
+  permission to use, copy and distribute it, with or without modification, commercially or not, without
+  warranty; docs/licenses/misaki.txt): its glyphs past ASCII (kana, kanji) in
+  src/port/runtime/gx/osd_misaki.h, made by tools/bdf_glyphs.py, for the ping display's names
+
+Shipped beside the program under their own terms, not covered by the GPL:
+- DirectX Shader Compiler (dxcompiler.dll, dxil.dll): port/third_party/dxc/LICENSE-LLVM.txt and
+  port/third_party/dxc/LICENSE-MS.txt
+- Microsoft Visual C++ runtime DLLs (Microsoft Visual Studio distributable code)
+- Phillip/falco_d18_mang0_v1.onnx: Melee Unlocked's model of Mang0's Falco (Hero88go), from its 1.1.7 release
+
+Downloaded when the player chooses them, not shipped:
+- Phillip's models (slippi-ai by Vlad Firoiu, MIT): huggingface.co/vladfi/phillip-models
+- Melee Unlocked's models of Mang0, Zain, Cody, aMSa, Wizzrobe, RapMonster and Jmook (Hero88go), trained from
+  Phillip's: its content-1 release on GitHub. The players named are not affiliated with this project.
+
+Super Smash Bros. Melee is the property of Nintendo and HAL Laboratory. This project is not
+affiliated with or endorsed by Nintendo, HAL Laboratory, Project Slippi or the projects above.
+You supply your own disc image.

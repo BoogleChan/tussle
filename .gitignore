@@ -1,0 +1,103 @@
+# slippi-crt-recomp: the repository holds only the source code to build the port.
+# Nothing from the game disc, no player data and no local helpers is ever committed.
+
+# The old working folder (the version before the reorganization), kept on the developer's PC only
+/old-build/
+
+# Game discs, and anything taken from one
+*.iso
+*.ciso
+*.gcm
+*.rvz
+*.wbfs
+*.dol
+/src/port/generated*/
+**/DiscFiles/
+**/select_cache.bin*
+/model_files/
+/menu_files/
+/StateLogs/
+*.mlstate
+/shadercache/
+**/shadercache/
+
+# Asset extractors (offline tools that copy the disc's files out): kept local
+extract_model_files.*
+extract_menu_files.*
+
+# Builds and releases
+/build*/
+/build_number.txt
+*.exe
+/src/port/tests/**/obj/
+*.patch.new.*
+/release/
+/portable/
+*.dmp
+*.stackdump
+
+# Local helpers (.bat / .ps1): build.bat, recompile.bat and the rest stay on the developer's PC
+*.bat
+*.ps1
+
+# Player data and settings
+/User/
+/runtime/
+/cosmetics/
+/sync_cache/
+# (a stray folder a script made of a "D:" path)
+/D*/claude/
+/replays/
+/replay-index/
+*.slp
+settings.ini
+portraits.ini
+port-settings.ini*
+yougame_signin.dat
+lobby_history.json
+*.log
+
+# Fetched at build time (tools/fetch_onnxruntime.py)
+/src/port/third_party/onnxruntime/bin/
+# (tools/fetch_pro_ai.py)
+/src/port/third_party/pro_ai/bin/
+
+# Local folders
+/backup/
+_to_delete/
+/reference/
+/validation/
+/probe/
+/logs/
+__pycache__/
+*.pyc
+
+# The Melee decomp, fetched by tools/prepare_native_sources.py (never committed)
+/src/sourceport/extern/
+
+# Nintendo-derived whole files in Slippi's Sys folders: rebuilt from the player's disc at start
+# (src/port/sys_deltas, runtime/host/sysgen.cpp); never committed or shipped.
+/src/port/slippi_sys*/GameFiles/GALE01/GameSetup_gui.dat
+/src/port/slippi_sys*/GameFiles/GALE01/slpCSS.dat
+
+# Menu mockups (tools/melee_mockup): their packs hold the disc's art
+/mockups/
+
+# The developer's own notes: the agents' instructions, the plans and the work log (they quote messages and logs, and
+# name folders of the developer's PC). The licences the program needs are in docs/licenses.
+/CLAUDE.md
+/.claude/
+/docs/*
+!/docs/licenses/
+# Tools that only work with files on the developer's PC, and name its folders
+/src/port/tests/state_compare/README.md
+/src/port/tests/state_compare/batch.sh
+/src/port/tests/state_compare/check_all.sh
+/src/port/tests/state_compare/spill.sh
+/src/port/tests/state_compare/draws/record.sh
+/src/port/tests/state_compare/fifo/README.md
+/tools/patch_update.py
+
+# Vulkan-Headers: only its include folder is used
+/third_party/Vulkan-Headers/registry/
+/third_party/Vulkan-Headers/tests/

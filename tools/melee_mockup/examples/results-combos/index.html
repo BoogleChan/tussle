@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Combos in the highlights: mockup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#07070f;color:#eceaf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 220px)*4/3 + 32px));min-width:min(100%,620px);margin:0 auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;outline:0}canvas:focus-visible{box-shadow:0 0 0 2px #ffcb4b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.bar b{font-weight:600;color:#a19dad;min-width:92px}
+button{font:inherit;color:inherit;background:#2d2630;border:1px solid #4a4356;border-radius:6px;min-width:44px;min-height:40px;padding:4px 12px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffcb4b;outline-offset:2px}p{color:#a19dad;margin:8px 0}#err{color:#ff9c8a}
+</style></head><body><main>
+<canvas id="c" width="1280" height="960" tabindex="0" aria-label="The results screen, played with the keyboard or controllers"></canvas>
+<p id="err" role="status">Loading the films…</p>
+<div class="bar" id="jump0"><b>New: combos</b><button data-j="combo">A combo</button><button data-j="bigcombo">A combo, big</button><button data-j="change">A combo fades into a KO</button><button data-j="four">4 players</button><button data-j="fourbig">4 players, big</button></div>
+<div class="bar" id="jump"><b>As before</b><button data-j="ko">A KO</button><button data-j="bigko">A KO, big</button><button data-j="fourko">4 players: a KO</button><button data-j="rise">From the cards rising</button><button data-j="stats">Stats open</button><button data-j="fourstats">4 players: stats</button></div>
+<div class="bar" id="pad"><b>Buttons</b><button data-b="a">A</button><button data-b="b">B</button><button data-b="up">▲</button><button data-b="down">▼</button><button data-b="start">START</button><button data-b="y">Y</button><button data-b="left">◀</button><button data-b="right">▶</button><button data-b="a" data-w="2">P2 A</button><button data-b="b" data-w="2">P2 B</button><button data-b="start" data-w="2">P2 START</button></div>
+<p>Keyboard: Enter A, Esc B, Y (big and back), S START, arrows. A controller works too. The Timeline and manager tabs are not in this mockup.</p>
+</main>
+<script src="pack.js"></script><script src="hsd.js"></script><script src="kit.js"></script><script src="films.js"></script><script src="data.js"></script><script src="timeline-page.js"></script><script src="mockup.js"></script><script src="letters.js"></script>
+<script>
+const err=document.getElementById("err");
+for(const id of["jump0","jump"])document.getElementById(id).onclick=e=>{const j=e.target.dataset.j;if(j){JUMP[j]();document.getElementById("c").focus({preventScroll:true})}};
+document.getElementById("pad").onclick=e=>{const d=e.target.dataset;if(d.b)press(d.b,+(d.w||1))};
+Promise.all(LOADS).then(()=>KIT.start(Object.assign({canvas:document.getElementById("c")},MOCKUP))).then(()=>{err.textContent="";if(location.hash)JUMP[location.hash.slice(1)]?.()}).catch(e=>err.textContent=e.message||String(e));
+</script></body></html>

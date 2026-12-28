@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!-- Cosmetics: the page tools/cosmetics/mask_viewer.py fills in (its list of costumes goes where LISTING is). SPDX-License-Identifier: GPL-2.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cosmetics masks</title>
+<style>
+  :root { --bg: #15161b; --panel: #1e2027; --line: #33363f; --text: #e6e7eb; --dim: #9a9eaa; --accent: #ffd65a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header label { display: flex; gap: 6px; align-items: center; color: var(--dim); white-space: nowrap; }
+  select, button { background: #2a2d36; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  #count { margin-left: auto; color: var(--dim); }
+  main { display: flex; align-items: flex-start; }
+  #legend { position: sticky; top: var(--head, 53px); flex: 0 0 270px; max-height: calc(100vh - var(--head, 53px)); overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); }
+  #legend h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+  .mat { padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+  .mat:hover { background: #262932; }
+  .mat.on { border-color: var(--accent); background: #2a2a22; }
+  .mat .top { display: flex; align-items: center; gap: 8px; }
+  .mat .key { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .mat .name { font-weight: 600; }
+  .mat .kind { color: var(--dim); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  .tones { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 5px 0 0 22px; }
+  .tone { display: flex; border: 1px solid #000; border-radius: 3px; overflow: hidden; }
+  .tone span { width: 11px; height: 14px; }
+  .tone span.now { width: 16px; outline: 1px solid #fff; outline-offset: -1px; }
+  #grid { flex: 1; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; align-content: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .card.dim { opacity: .28; }
+  .card h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+  .card h3 small { color: var(--dim); font-weight: 400; }
+  .card canvas { display: block; image-rendering: pixelated; cursor: crosshair; background: repeating-conic-gradient(#3a3c46 0% 25%, #2b2d35 0% 50%) 0 0 / 16px 16px; }
+  .units { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; max-width: 100%; }
+  .unit { width: 16px; height: 16px; border: 3px solid; border-radius: 3px; }
+  .step { margin-top: 6px; display: flex; gap: 6px; align-items: center; color: var(--dim); }
+  .step button { padding: 0 7px; }
+  #tip { position: fixed; z-index: 9; pointer-events: none; display: none; background: #000d; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; max-width: 320px; }
+  #tip b { color: var(--accent); }
+  #tip i { display: inline-block; width: 11px; height: 11px; border: 1px solid #fff8; vertical-align: -1px; margin-right: 5px; }
+  .none { color: var(--dim); padding: 30px; }
+</style>
+</head>
+<body>
+<header>
+  <label>Fighter <select id="fighter"></select></label>
+  <label>Costume <select id="costume"></select></label>
+  <button id="prev" title="Left arrow">&larr;</button><button id="next" title="Right arrow">&rarr;</button>
+  <label><input type="checkbox" id="outline" checked> Outlines</label>
+  <label>Fill <input type="range" id="fill" min="0" max="100" value="14"></label>
+  <label><input type="checkbox" id="picture" checked> Texture</label>
+  <label><input type="checkbox" id="open"> Only what is in no material</label>
+  <label><input type="checkbox" id="shine"> Shine layers</label>
+  <label>Size <select id="size"><option value="128">Small</option><option value="224" selected>Medium</option><option value="448">Large</option></select></label>
+  <span id="count"></span>
+</header>
+<main>
+  <aside id="legend"></aside>
+  <section id="grid"></section>
+</main>
+<div id="tip"></div>
+<script>
+const MASKS = {};
+/*LISTING*/
+// One colour a material, far apart from its neighbours' in the list; what is in no material is magenta stripes.
+const PAL = [[230,60,60],[60,200,90],[80,120,255],[250,215,50],[225,80,225],[50,215,215],[255,145,40],[165,105,55],[255,255,255],[150,150,160],
+             [40,140,60],[150,60,180],[255,175,195],[175,255,150],[90,90,200],[205,205,95],[95,205,205],[255,110,110],[130,85,20],[185,185,255]];
+const NONE = [255, 0, 255];
+const $ = id => document.getElementById(id);
+const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+let data = null, only = -1, hover = null, cards = [];
+
+function colourOf(material) { return material < 0 ? NONE : PAL[material % PAL.length]; }
+
+async function inflate(b64) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function picture(b64) {
+  return new Promise(done => { const i = new Image(); i.onload = () => done(i); i.src = "data:image/png;base64," + b64; });
+}
+function fetchCostume(key) {
+  return new Promise((done, fail) => {
+    if (MASKS[key]) return done(MASKS[key]);
+    const s = document.createElement("script");
+    s.src = "data/" + key + ".js";
+    s.onload = () => done(MASKS[key]);
+    s.onerror = () => fail(new Error("data/" + key + ".js could not be loaded. If this page is open inside an app's preview, run the tool with --serve and open the address it prints."));
+    document.head.appendChild(s);
+  });
+}
+
+function fillCostumes() {
+  const subject = +$("fighter").value;
+  $("costume").innerHTML = "";
+  for (const c of LISTING.filter(c => c.subject === subject)) $("costume").add(new Option(c.key.slice(4) === "Nr" ? "Neutral (" + c.key + ")" : c.key, c.key));
+}
+
+async function show() {
+  const key = $("costume").value;
+  $("grid").innerHTML = '<div class="none">Loading…</div>';
+  try { data = await fetchCostume(key); } catch (e) { $("grid").innerHTML = '<div class="none">' + e.message + "</div>"; return; }
+  if ($("costume").value !== key) return;
+  only = -1;
+  for (const s of data.surfaces)
+    for (const p of s.pictures) {
+      if (!p.image) p.image = await picture(p.png);
+      if (p.places && !p.map) p.map = await inflate(p.places);
+    }
+  if ($("costume").value !== key) return;
+  legend();
+  grid();
+}
+
+function legend() {
+  const el = $("legend");
+  el.innerHTML = "<h2>Materials</h2>";
+  data.materials.forEach((m, i) => {
+    const d = document.createElement("div");
+    d.className = "mat" + (only === i ? " on" : "");
+    let tones = "";
+    for (const t of m.tones) {
+      tones += '<div class="tone" title="' + t.colour + (t.varies ? ": the vanilla costumes change it" : ": the same in every vanilla costume") + ", on " + t.units.length + ' places">';
+      t.vanilla.forEach((c, k) => { tones += '<span' + (k === data.costume ? ' class="now"' : "") + ' style="background:' + (c || "repeating-linear-gradient(45deg,#555 0 2px,#222 2px 4px)") + '" title="' + data.files[k] + " " + (c || "has another drawing here: not compared") + '"></span>'; });
+      tones += "</div>";
+    }
+    d.innerHTML = '<div class="top"><span class="key" style="background:' + css(colourOf(i)) + '"></span><span class="name">' + m.name + '</span><span class="kind">' + m.kind + (m.varies ? " · changes" : " · stays") + '</span></div><div class="tones">' + tones + "</div>";
+    d.onclick = () => { only = only === i ? -1 : i; legend(); redraw(); };
+    el.appendChild(d);
+  });
+  let open = 0;
+  for (const s of data.surfaces) if (!s.shine) for (const u of s.units) open += u.material < 0;
+  const d = document.createElement("div");
+  d.className = "mat" + (only === -2 ? " on" : "");
+  d.innerHTML = '<div class="top"><span class="key" style="background:repeating-linear-gradient(45deg,#f0f 0 3px,#404 3px 6px)"></span><span class="name">In no material</span><span class="kind">' + open + " places</span></div>";
+  d.onclick = () => { only = only === -2 ? -1 : -2; legend(); redraw(); };
+  el.appendChild(d);
+  const help = document.createElement("p");
+  help.style.cssText = "color:var(--dim);margin:14px 8px 0";
+  help.innerHTML = "Click a material to see only it. Each strip is one color of the material in every vanilla costume; the outlined one is this costume. Point at a texture to see what a part is. Dark hatching is texture the model never shows. Arrow keys change costume and fighter.";
+  el.appendChild(help);
+}
+
+function has(s, material) { return s.units.some(u => material === -2 ? u.material < 0 : u.material === material); }
+
+function grid() {
+  const el = $("grid");
+  el.innerHTML = "";
+  cards = [];
+  const size = +$("size").value;
+  let shown = 0, places = 0;
+  for (const s of data.surfaces) {
+    if (s.shine && !$("shine").checked) continue;
+    if ($("open").checked && !has(s, -2)) continue;
+    ++shown;
+    const card = document.createElement("div");
+    card.className = "card";
+    const p0 = s.pictures[0];
+    const split = p0 && p0.map;
+    places += split ? s.units.length : 0;
+    const what = s.kind !== "Texture" ? s.kind : s.shine ? "shine" : split ? s.units.length + (s.units.length === 1 ? " place" : " places") : "by color";
+    card.innerHTML = "<h3>#" + s.index + " " + (s.name || "(no name)") + " <small>" + (p0 ? p0.w + "×" + p0.h + " · " : "") + what + "</small></h3>";
+    const state = { s, card, shot: 0, canvas: null };
+    if (p0) {
+      const c = document.createElement("canvas");
+      state.canvas = c;
+      card.appendChild(c);
+      c.onmousemove = e => point(state, e);
+      c.onmouseleave = () => { $("tip").style.display = "none"; if (hover) { hover = null; redraw(); } };
+      if (s.pictures.length > 1) {
+        const step = document.createElement("div");
+        step.className = "step";
+        step.innerHTML = '<button>&lsaquo;</button><span></span><button>&rsaquo;</button>';
+        const [a, label, b] = step.children;
+        const go = d => { state.shot = (state.shot + d + s.pictures.length) % s.pictures.length; label.textContent = "picture " + (state.shot + 1) + " of " + s.pictures.length; draw(state); };
+        a.onclick = () => go(-1); b.onclick = () => go(1); go(0);
+        card.appendChild(step);
+      }
+    }
+    const units = document.createElement("div");
+    units.className = "units";
+    s.units.forEach((u, k) => {
+      const d = document.createElement("div");
+      d.className = "unit";
+      d.style.background = u.colour;
+      d.style.borderColor = css(colourOf(u.material));
+      d.title = describe(s, k);
+      units.appendChild(d);
+    });
+    if (p0) units.style.maxWidth = Math.max(160, scaleOf(p0, size) * p0.w) + "px";
+    card.appendChild(units);
+    el.appendChild(card);
+    cards.push(state);
+  }
+  if (!shown) el.innerHTML = '<div class="none">Nothing to show.</div>';
+  $("count").textContent = shown + " textures, " + places + " places, " + data.materials.length + " materials";
+  redraw();
+}
+
+function scaleOf(p, size) { return Math.max(1, Math.floor(size / Math.max(p.w, p.h))); }
+
+function describe(s, k) {
+  const u = s.units[k];
+  if (u.material < 0) return "Part " + (k + 1) + " (" + u.colour + "): in no material";
+  const m = data.materials[u.material];
+  return "Part " + (k + 1) + " (" + u.colour + "): " + m.name + ", color " + (u.tone + 1) + " of " + m.tones.length;
+}
+
+function redraw() { for (const c of cards) { c.card.classList.toggle("dim", only !== -1 && !has(c.s, only)); draw(c); } }
+
+function draw(state) {
+  const c = state.canvas;
+  if (!c) return;
+  const s = state.s, p = s.pictures[state.shot], k = scaleOf(p, +$("size").value), W = p.w * k, H = p.h * k;
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  if ($("picture").checked) g.drawImage(p.image, 0, 0, W, H);
+  if (!p.map) return;
+  const over = new ImageData(W, H), d = over.data, map = p.map, w = p.w, h = p.h;
+  const fill = +$("fill").value * 2.2, lines = $("outline").checked;
+  const at = (X, Y) => X < 0 || Y < 0 || X >= W || Y >= H ? 255 : map[Math.floor(Y / k) * w + Math.floor(X / k)];
+  const lit = hover && hover.state === state ? hover.place : -1;
+  for (let Y = 0; Y < H; ++Y)
+    for (let X = 0; X < W; ++X) {
+      const place = map[Math.floor(Y / k) * w + Math.floor(X / k)], o = (Y * W + X) * 4;
+      if (place === 254) { d[o] = d[o + 1] = d[o + 2] = (X + Y) >> 2 & 1 ? 26 : 12; d[o + 3] = 228; continue; }   // no mesh shows it
+      if (place === 255 || place >= s.units.length) continue;
+      const material = s.units[place].material;
+      const off = only !== -1 && (only === -2 ? material >= 0 : material !== only);
+      if (off) { d[o + 3] = 185; continue; }                 // dark: not what was asked for
+      const edge = lines && (at(X - 1, Y) !== place || at(X + 1, Y) !== place || at(X, Y - 1) !== place || at(X, Y + 1) !== place);
+      const col = colourOf(material);
+      let a = edge ? 255 : fill;
+      if (!edge && material < 0 && ((X + Y) >> 2 & 1)) a = Math.min(255, fill + 90);
+      if (!edge && place === lit) a = Math.min(255, fill + 110);
+      d[o] = edge && place === lit ? 255 : col[0]; d[o + 1] = edge && place === lit ? 255 : col[1]; d[o + 2] = edge && place === lit ? 255 : col[2]; d[o + 3] = a;
+    }
+  const layer = document.createElement("canvas");
+  layer.width = W; layer.height = H;
+  layer.getContext("2d").putImageData(over, 0, 0);
+  g.drawImage(layer, 0, 0);
+}
+
+function point(state, e) {
+  const s = state.s, p = s.pictures[state.shot], tip = $("tip");
+  const r = state.canvas.getBoundingClientRect(), k = r.width / p.w;
+  const x = Math.min(p.w - 1, Math.max(0, Math.floor((e.clientX - r.left) / k))), y = Math.min(p.h - 1, Math.max(0, Math.floor((e.clientY - r.top) / k)));
+  const place = p.map ? p.map[y * p.w + x] : 255;
+  let text;
+  if (!p.map) text = s.shine ? "A shine layer: it only lights the mesh, and is recolored by color." : "Recolored by color, not by place (" + s.units.length + " colors).";
+  else if (place === 254) text = "The model never shows this part of the texture, so it is not a part.";
+  else if (place === 255 || place >= s.units.length) text = "Clear: no part here.";
+  else {
+    const u = s.units[place];
+    text = '<i style="background:' + u.colour + '"></i>Part ' + (place + 1) + " of " + s.units.length + ", " + u.pixels + " px<br>";
+    if (u.material < 0) text += "<b>In no material</b>: edited only as this texture";
+    else {
+      const m = data.materials[u.material], t = m.tones[u.tone];
+      text += "<b>" + m.name + "</b> (" + m.kind.toLowerCase() + "), color " + (u.tone + 1) + " of " + m.tones.length + "<br>" + (t.varies ? "The vanilla costumes change it" : "The same in every vanilla costume") + "; on " + t.units.length + " places";
+    }
+  }
+  tip.innerHTML = text;
+  tip.style.display = "block";
+  tip.style.left = Math.min(window.innerWidth - 340, e.clientX + 16) + "px";
+  tip.style.top = Math.min(window.innerHeight - 110, e.clientY + 16) + "px";
+  const now = p.map && place < 254 ? place : -1;
+  if (!hover || hover.state !== state || hover.place !== now) { const was = hover && hover.state; hover = { state, place: now }; if (was && was !== state) draw(was); draw(state); }
+}
+
+function move(d) {
+  const i = LISTING.findIndex(c => c.key === $("costume").value), n = LISTING[(i + d + LISTING.length) % LISTING.length];
+  $("fighter").value = n.subject; fillCostumes(); $("costume").value = n.key; show();
+}
+function moveFighter(d) {
+  const list = [...new Set(LISTING.map(c => c.subject))], i = list.indexOf(+$("fighter").value);
+  $("fighter").value = list[(i + d + list.length) % list.length]; fillCostumes(); show();
+}
+
+const head = () => document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
+window.addEventListener("resize", head);
+head();
+for (const subject of [...new Set(LISTING.map(c => c.subject))]) $("fighter").add(new Option(FIGHTERS[subject], subject));
+$("fighter").onchange = () => { fillCostumes(); show(); };
+$("costume").onchange = show;
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+for (const id of ["outline", "fill", "picture"]) $(id).oninput = redraw;
+for (const id of ["open", "shine", "size"]) $(id).onchange = grid;
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft") move(-1); else if (e.key === "ArrowRight") move(1); else if (e.key === "ArrowUp") moveFighter(-1); else if (e.key === "ArrowDown") moveFighter(1); else return;
+  e.preventDefault();
+});
+if (LISTING.length) { $("fighter").value = LISTING.some(c => c.subject === 8) ? 8 : LISTING[0].subject; fillCostumes(); show(); }
+else $("grid").innerHTML = '<div class="none">No costumes were found.</div>';
+</script>
+</body>
+</html>

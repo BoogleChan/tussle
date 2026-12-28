@@ -1,0 +1,20 @@
+{
+  "scenes": {
+    "hud": {"file": "IfAll.usd", "scene": "ScInfDmg_scene_data"},
+    "mrk": {"file": "IfAll.usd", "list": "DmgMrk_scene_models"},
+    "num": {"file": "IfAll.usd", "list": "DmgNum_scene_models"},
+    "cnt": {"file": "IfAll.usd", "list": "ScInfCnt_scene_models"},
+    "tim": {"file": "IfAll.usd", "list": "ScInfTim_scene_models"},
+    "stc": {"file": "IfAll.usd", "list": "Stc_scemdls"},
+    "sg0": {"file": "IfAll.usd", "list": "ScInfStc_scene_models"},
+    "sg1": {"file": "IfAll.usd", "list": "ScInfStc_scene_models", "anim": 1},
+    "sg2": {"file": "IfAll.usd", "list": "ScInfStc_scene_models", "anim": 2}
+  },
+  "effects": {
+    "lost": {"file": "EfCoData.dat", "root": "effCommonDataTable", "frames": "fx474.json"},
+    "taken": {"file": "EfCoData.dat", "root": "effCommonDataTable", "frames": "fx475.json"},
+    "lands": {"file": "EfCoData.dat", "root": "effCommonDataTable", "frames": "fx476.json"}
+  },
+  "font": true,
+  "characters": true
+}

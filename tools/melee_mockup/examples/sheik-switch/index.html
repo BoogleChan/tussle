@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The room's select: Zelda or Sheik</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#07070f;color:#eceaf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 230px)*4/3 + 32px));min-width:min(100%,560px);margin:0 auto;padding:16px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;outline:0}
+canvas:focus-visible{box-shadow:0 0 0 2px #ffcb4b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+button,select{font:inherit;color:inherit;background:#2d2630;border:1px solid #4a4356;border-radius:6px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+label{display:flex;gap:8px;align-items:center;min-height:44px;margin:0 8px}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #ffcb4b;outline-offset:2px}
+p{color:#a19dad;margin:8px 0}#err{color:#ff9c8a}
+</style></head><body><main>
+<canvas id="c" width="1280" height="960" tabindex="0" aria-label="The mockup, played with the arrow keys, Enter and Escape"></canvas>
+<p id="err" role="status"></p>
+<div class="bar" id="shows"></div>
+<div class="bar" id="pad"></div>
+<div class="bar"><label>Speed <select id="speed"><option value="1">Full</option><option value="2">Half</option><option value="4">Quarter</option></select></label><label><input type="checkbox" id="net" checked> In a lobby (off: ADD CPU only)</label><label>Other controllers plugged in <select id="more"><option>0</option><option>1</option><option>2</option><option>3</option></select></label><label>These controls play <select id="who"><option value="1">You</option><option value="2">Controller 2</option><option value="3">Controller 3</option><option value="4">Controller 4</option></select></label><label><input type="checkbox" id="mute"> Mute</label></div>
+<p>Pick Zelda and two icons open right below your HMN button: Zelda and Sheik. The one in use is bright, the other dark. Move the hand onto the dark one (down from HMN) and press A: it blinks as a picked fighter's tile does, the port turns into Sheik and the announcer says her name. X and Y change the costume of both. On a CPU's port the room's owner does the same. Other players' switches show what they play; only they can change them.</p>
+<p>Keyboard: arrows, Enter A, Esc B, X, Y. Down from HMN goes to the switch, down again to the name tag. Turn the sound on for the announcer. Real controllers count too. The other buttons play the parts agreed before.</p>
+</main>
+<script src="pack.js"></script><script src="pics.js"></script><script src="sounds.js"></script><script src="hsd.js"></script><script src="kit.js"></script><script src="profiles.js"></script><script src="mockup.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$("shows").innerHTML=[["zelda","Zelda, then Sheik"],["four","Four of them"],["demo","Ports coming and going"],["tag","Tag / Profile"],["join","Player joins"],["leave","Player leaves"],["cpu","CPU added"],["uncpu","CPU removed"],["yes","Invited: yes"],["no","Invited: no"],["all","Three join"],["none","All leave"]].map(([k,n])=>`<button data-s="${k}">${n}</button>`).join("");
+$("shows").onclick=e=>{const k=e.target.dataset.s;if(k)MOCKUP.show[k]()};
+$("pad").innerHTML=[["left","◀"],["up","▲"],["down","▼"],["right","▶"],["a","A"],["b","B"],["x","X"],["y","Y"],["start","START"]].map(([b,n])=>`<button data-b="${b}" aria-label="${b}">${n}</button>`).join("")+[2,3,4].map(n=>`<button data-p="${n}">Controller ${n} START</button>`).join("");
+const starts=()=>document.querySelectorAll("[data-p]").forEach(b=>b.disabled=!MOCKUP.spare(b.dataset.p-1)&&!MOCKUP.line.includes(b.dataset.p-1));
+$("more").onchange=e=>{MOCKUP.plug.more=+e.target.value;starts();e.target.blur()};setInterval(starts,200);
+["gamepadconnected","gamepaddisconnected"].forEach(k=>addEventListener(k,starts));starts();
+$("pad").onpointerdown=e=>{const b=e.target.dataset.b,p=e.target.dataset.p;if(b){if(b==="a")MOCKUP.held(true);MOCKUP.press(b,who())}if(p)MOCKUP.press("start",+p)};
+$("pad").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat)$("pad").onpointerdown(e)};
+addEventListener("pointerup",()=>MOCKUP.held(false));addEventListener("pointercancel",()=>MOCKUP.held(false));
+addEventListener("keydown",e=>{if(e.key==="Enter")MOCKUP.held(true);if(["2","3","4"].includes(e.key)&&!e.repeat&&!/^(INPUT|SELECT)$/.test(e.target.tagName))MOCKUP.press("start",+e.key)},true);
+addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" ")MOCKUP.held(false)});
+$("net").onchange=e=>{MOCKUP.setNet(e.target.checked);e.target.blur()};
+let ac,bufs={};const wake=()=>{if(ac)return ac.resume();ac=new AudioContext();for(const k in SOUNDS)ac.decodeAudioData(Uint8Array.from(atob(SOUNDS[k]),c=>c.charCodeAt(0)).buffer).then(b=>bufs[k]=b)};
+addEventListener("pointerdown",wake,true);addEventListener("keydown",wake,true);
+MOCKUP.sound(k=>{if(!ac||!bufs[k]||$("mute").checked||KIT.paused)return;const s=ac.createBufferSource();s.buffer=bufs[k];s.connect(ac.destination);s.start()});
+const chooser=()=>MOCKUP.picks.findIndex(q=>q&&!q.shut)+1,who=()=>{const n=+$("who").value,q=MOCKUP.picks[n-1];if(PROFILES.busy())return PROFILES.who();return q&&!q.shut?n:chooser()||n};   // these buttons play whoever is choosing a port
+// the profile maker's letters can be typed, and L or R (Shift) takes bigger colour steps
+addEventListener("keydown",e=>{if(e.key==="Shift")PROFILES.fast(1);if(!PROFILES.typing()||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;const k=e.key==="Backspace"?["b"]:e.key==="Tab"?["start"]:e.key.length===1?["char",e.key]:null;if(k){e.preventDefault();e.stopImmediatePropagation();PROFILES.press(...k)}},true);
+addEventListener("keyup",e=>{if(e.key==="Shift")PROFILES.fast(0)});
+const tick=MOCKUP.tick;let n=0;const page=Object.assign({canvas:$("c"),scene:"tour1"},MOCKUP);
+page.press=(b,n)=>MOCKUP.press(b,n===1&&![...navigator.getGamepads()].some(Boolean)?who():n);
+const slow=()=>KIT.paused?1:+$("speed").value;
+page.tick=()=>{if(n++%slow()===0)tick()};
+$("who").onchange=$("speed").onchange=e=>e.target.blur();
+KIT.start(page).catch(e=>$("err").textContent=e.message||String(e));
+</script></body></html>

@@ -1,0 +1,130 @@
+{
+  "scenes": {
+    "tour1": {
+      "file": "GmTou1p.usd"
+    },
+    "tour2": {
+      "file": "GmTou2p.usd",
+      "models": [
+        1,
+        4,
+        6,
+        9
+      ]
+    },
+    "tour3": {
+      "file": "GmTou3p.usd",
+      "models": [
+        0,
+        2,
+        3
+      ]
+    },
+    "champ": {
+      "file": "GmTou3p.usd",
+      "models": [
+        0
+      ],
+      "anim": 2
+    },
+    "tour4": {
+      "file": "GmTou4p.usd",
+      "models": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12
+      ]
+    }
+  },
+  "font": true,
+  "characters": true,
+  "items": {
+    "target": {
+      "file": "GrTMr.dat",
+      "item": 0
+    }
+  },
+  "fighters": {
+    "Ann": {
+      "code": "Fx",
+      "match": [
+        "Wait1",
+        "Run",
+        "JumpF",
+        "JumpAerialF",
+        "Fall",
+        "Landing",
+        "AttackAirN",
+        "Attack11"
+      ]
+    },
+    "Bob": {
+      "code": "Ms",
+      "costume": "Re",
+      "match": [
+        "Wait1",
+        "Run",
+        "JumpF",
+        "JumpAerialF",
+        "Fall",
+        "Landing",
+        "AttackAirN",
+        "Attack11"
+      ],
+      "parts": {
+        "0": 0,
+        "1": 0
+      }
+    },
+    "Eve": {
+      "code": "Pr",
+      "match": [
+        "Wait",
+        "Run",
+        "JumpF",
+        "JumpAerialF1",
+        "Fall",
+        "Landing",
+        "AttackAirN",
+        "Attack11"
+      ]
+    },
+    "Max": {
+      "code": "Ca",
+      "costume": "Re",
+      "match": [
+        "Wait1",
+        "Run",
+        "JumpF",
+        "JumpAerialF",
+        "Fall",
+        "Landing",
+        "AttackAirN",
+        "Attack11"
+      ]
+    }
+  },
+  "effects": {
+    "break": {
+      "file": "EfCoData.dat",
+      "root": "effCommonDataTable",
+      "frames": "break.json"
+    },
+    "spark12": {
+      "file": "EfCoData.dat",
+      "root": "effCommonDataTable",
+      "frames": "spark12.json"
+    },
+    "spark4": {
+      "file": "EfCoData.dat",
+      "root": "effCommonDataTable",
+      "frames": "spark4.json"
+    }
+  }
+}

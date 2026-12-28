@@ -1,0 +1,45 @@
+{
+"file": "IfTrb.dat",
+"note": "Made by tools/training_ce/split_dat.py. Built by build_dat.py from this and the player's disc.",
+"result_sha1": "0c9402ec406fc7d5de5f32abd6f633585807c652",
+"header": "0000007d0000003c000000020000000100000000000000000000000000000000",
+"data_size": 60,
+"objects": [
+{
+"at": 0,
+"size": 8,
+"own": 0
+},
+{
+"at": 8,
+"size": 52,
+"own": 8
+}
+],
+"pointers": [
+[
+0,
+8
+],
+[
+52,
+8
+]
+],
+"roots": [
+[
+0,
+"turboColAnimData"
+]
+],
+"refs": [],
+"symbols": "0000000000000000747572626f436f6c416e696d4461746100",
+"stats": {
+"own": 2,
+"disc": 0,
+"edited": 0,
+"own_bytes": 60,
+"disc_bytes": 0,
+"patch_bytes": 0
+}
+}

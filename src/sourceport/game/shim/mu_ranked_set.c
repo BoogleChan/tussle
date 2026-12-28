@@ -1,0 +1,59 @@
+/* Online-major Ranked UI data. GPL-3.0-or-later. */
+#include <mu_native.h>
+#include <mu_ranked.h>
+#include <string.h>
+
+static MuRankedSet ranked_set;
+int mu_ranked_test_ranks;
+MuRankedSet* mu_ranked_set_mut(void) { return &ranked_set; }
+const MuRankedSet* mu_ranked_set(void) { return &ranked_set; }
+void mu_ranked_set_reset(void)
+{
+    memset(&ranked_set, 0, sizeof ranked_set);
+    /* Practice vs CPU plays the same best of three as Ranked (striking, game 1, then bans and
+     * counterpicks), so it teaches the real set (10-31: a one-game practice read as Ranked). */
+    ranked_set.max_games = 3;
+    ranked_set.cur_game = 1;
+    ranked_set.prev_winner = 0xFF;
+    memset(ranked_set.game_results, 0xFF, sizeof ranked_set.game_results);
+    ranked_set.last_stage_win[0] = ranked_set.last_stage_win[1] = 0xFFFF;
+}
+int mu_ranked_read_ranks(MuYgRanks* out)
+{
+    MuYgU8 sub = MU_YG_SUB_RANK;
+    MuYgU8 reply[MU_YG_RANK_RESPONSE_SIZE];
+    unsigned got = 0;
+    if (!out) return 0;
+    memset(out, 0, sizeof(*out));
+#ifdef MU_NO_SLIPPI
+    return 0;
+#else
+    {
+        /* MELEE_TEST_RANKED_SETUP (tests only, set by mu_slippi_menu.c): stand-in ranks, Gold 2 and Diamond 1. */
+        extern int mu_ranked_test_ranks;
+        if (mu_ranked_test_ranks) {
+            out->self.known = out->self.placed = 1; out->self.tier = 3; out->self.division = 2;
+            out->opponent.known = out->opponent.placed = 1; out->opponent.tier = 5; out->opponent.division = 1;
+            return 1;
+        }
+    }
+    /* Optional API-22 command: failure leaves an unknown rank for text fallback. */
+    return mu_slippi_cmd(MU_YG_COMMAND, &sub, 1, reply, sizeof reply, &got) == 0 &&
+           mu_yg_ranks_decode(out, reply, got);
+#endif
+}
+int mu_ranked_read_policy(MuRankedPolicy* out)
+{
+    MuYgU8 sub = MU_YG_SUB_POLICY;
+    MuYgU8 reply[MU_YG_POLICY_SIZE];
+    unsigned got = 0;
+    if (!out) return 0;
+    memset(out, 0, sizeof(*out));
+#ifdef MU_NO_SLIPPI
+    return 0;
+#else
+    /* No policy means Ranked refused: never guess a remix's stage mapping. */
+    return mu_slippi_cmd(MU_YG_COMMAND, &sub, 1, reply, sizeof reply, &got) == 0 &&
+           mu_yg_policy_decode(out, reply, got) && out->available;
+#endif
+}

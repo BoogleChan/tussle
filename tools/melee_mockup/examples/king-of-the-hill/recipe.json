@@ -1,0 +1,28 @@
+{
+  "scenes": {
+    "hud": {"file": "IfAll.usd", "scene": "ScInfDmg_scene_data"},
+    "mrk": {"file": "IfAll.usd", "list": "DmgMrk_scene_models"},
+    "num": {"file": "IfAll.usd", "list": "DmgNum_scene_models"},
+    "cnt": {"file": "IfAll.usd", "list": "ScInfCnt_scene_models"},
+    "tim": {"file": "IfAll.usd", "list": "ScInfTim_scene_models"},
+    "stc": {"file": "IfAll.usd", "list": "Stc_scemdls"},
+    "pnl": {"file": "GmRst.usd", "scene": "pnlsce"},
+    "td0": {"file": "IfAll.usd", "list": "tdsce", "anim": 0},
+    "td1": {"file": "IfAll.usd", "list": "tdsce", "anim": 1},
+    "td2": {"file": "IfAll.usd", "list": "tdsce", "anim": 2},
+    "td3": {"file": "IfAll.usd", "list": "tdsce", "anim": 3},
+    "td4": {"file": "IfAll.usd", "list": "tdsce", "anim": 4},
+    "td5": {"file": "IfAll.usd", "list": "tdsce", "anim": 5}
+  },
+  "fighters": {
+    "Fox": {"code": "Fx", "match": ["Wait1", "Run", "JumpF", "JumpAerialF", "Fall", "Landing", "AttackAirN", "Attack11", "DamageFlyN"]},
+    "Marth": {"code": "Ms", "match": ["Wait1", "Run", "JumpF", "JumpAerialF", "Fall", "Landing", "AttackAirN", "Attack11", "DamageFlyN"], "parts": {"0": 0, "1": 0}},
+    "Puff": {"code": "Pr", "match": ["Wait", "Run", "JumpF", "JumpAerialF1", "Fall", "Landing", "AttackAirN", "Attack11", "DamageFlyN"]},
+    "Falcon": {"code": "Ca", "match": ["Wait1", "Run", "JumpF", "JumpAerialF", "Fall", "Landing", "AttackAirN", "Attack11", "DamageFlyN"]}
+  },
+  "effects": {
+    "spark": {"file": "EfCoData.dat", "root": "effCommonDataTable", "frames": "spark12.json"}
+  },
+  "font": true,
+  "characters": true
+}

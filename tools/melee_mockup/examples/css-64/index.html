@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cosmetics: the character select, Smash 64 style</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#07070f;color:#eceaf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 190px)*4/3 + 32px));min-width:min(100%,560px);margin:0 auto;padding:16px}
+#screen{position:relative;aspect-ratio:4/3;background:#000}
+canvas{display:block;width:100%;height:100%;outline:0}
+#m{position:absolute;inset:0;pointer-events:none}
+#c:focus-visible{box-shadow:0 0 0 2px #ffcb4b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+button,select{font:inherit;color:inherit;background:#2d2630;border:1px solid #4a4356;border-radius:6px;min-width:44px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+label{display:flex;gap:8px;align-items:center;min-height:44px;margin:0 8px}
+button:focus-visible,select:focus-visible{outline:2px solid #ffcb4b;outline-offset:2px}
+p{color:#a19dad;margin:8px 0}#err{color:#ff9c8a}
+</style></head><body><main>
+<div id="screen"><canvas id="c" width="1280" height="960" tabindex="0" aria-label="The mockup, played with the arrow keys, Enter and Escape"></canvas><canvas id="m" width="1280" height="960" aria-hidden="true"></canvas></div>
+<p id="err" role="status">Loading the fighters...</p>
+<div class="bar" id="pad"></div>
+<div class="bar"><button id="try">Go straight to the select</button><label>Players <select id="n"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label><label>Speed <select id="speed"><option value="1">Full</option><option value="2">Half</option><option value="4">Quarter</option></select></label><label><input type="checkbox" id="mute"> No sound</label></div>
+<p>On the select: move with the arrows and the fighter under your coin stands in your door, turning. A or START chooses it: it faces you and plays its pose. B picks it up again; B once more goes back to the menu. X and Y change its costume. When everyone has chosen, START goes on.</p>
+<p>Keyboard: arrows, Enter A, Esc B, X, Y, S START, Q and W L and R. The other players move by themselves; controllers 2 to 4 take their ports over.</p>
+</main>
+<script src="pack.js"></script><script src="pics.js"></script><script src="sounds.js"></script><script src="data.js"></script><script src="frames.js"></script><script src="hsd.js"></script><script src="kit.js"></script><script src="menu.js"></script><script src="mockup.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$("pad").innerHTML=[["left","◀"],["up","▲"],["down","▼"],["right","▶"],["a","A"],["b","B"],["x","X"],["y","Y"],["l","L"],["r","R"],["start","START"]].map(([b,n])=>`<button data-b="${b}" aria-label="${b}">${n}</button>`).join("");
+$("pad").onclick=e=>{const b=e.target.dataset.b;if(b)MOCKUP.press(b,1)};
+$("try").onclick=e=>{if(!MOCKUP.menu.try){MOCKUP.menu.page="section";MOCKUP.menu.tab=1;MOCKUP.menu.sel=2;MOCKUP.tryIt()}e.target.blur()};
+$("n").onchange=e=>{MOCKUP.players(+e.target.value);e.target.blur()};
+let ac,bufs={};const wake=()=>{if(ac)return ac.resume();ac=new AudioContext();for(const k in SOUNDS)ac.decodeAudioData(Uint8Array.from(atob(SOUNDS[k]),c=>c.charCodeAt(0)).buffer).then(b=>bufs[k]=b)};
+addEventListener("pointerdown",wake,true);addEventListener("keydown",wake,true);
+let mine=false;   // in the menu the preview plays by itself, without a sound
+MOCKUP.sound(k=>{if(!ac||!bufs[k]||$("mute").checked||KIT.paused||!(mine||MOCKUP.hear()))return;const s=ac.createBufferSource();s.buffer=bufs[k];s.connect(ac.destination);s.start()});
+const tick=MOCKUP.tick,press=MOCKUP.press;let n=0;
+const page=Object.assign({},MOCKUP,{canvas:$("c"),ready(){MOCKUP.init();$("err").textContent=""},press(b,w){mine=true;press(b,w);mine=false},tick(){if(KIT.paused||n++%+$("speed").value===0)tick()}});MOCKUP.press=page.press;
+$("speed").onchange=e=>e.target.blur();
+KIT.start(page).catch(e=>$("err").textContent=e.message||String(e));
+</script></body></html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Spectate window mockup</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#07070f;color:#a19dad;font:15px/1.45 system-ui,sans-serif}
+main{max-width:min(1120px,calc((100vh - 190px)*4/3));margin:0 auto;padding:8px}
+#s{position:relative;aspect-ratio:4/3;background:#000}canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+button{font:inherit;color:#eceaf2;background:#2d2630;border:1px solid #4a4356;border-radius:6px;padding:6px 11px;cursor:pointer}button:hover{border-color:#8d8399}button[aria-pressed=true]{border-color:#ffcb4b;color:#ffcb4b}
+p{margin:6px auto;text-align:center;max-width:95ch}b{color:#ffcb4b;font-weight:600}#err{color:#ff9c8a}</style></head><body><main>
+<div id="s"><canvas id="c" width="1280" height="960"></canvas><canvas id="o" width="1280" height="960"></canvas></div>
+<p id="err" role="status"></p>
+<div class="bar" id="go"></div><div class="bar" id="ev"></div>
+<p><b>Enter</b> A &nbsp; <b>Esc</b> B &nbsp; <b>X</b> timeline &nbsp; <b>Y</b> spectate, join the queue &nbsp; <b>Z</b> your training buttons (hold it to answer a notice; Esc leaves training) &nbsp; <b>C</b> clip (D-pad down) &nbsp; <b>arrows</b> stick. The mouse over the match opens the timeline too: click or drag on it. A controller works.</p>
+</main>
+<script src="pack.js"></script><script src="pics.js"></script><script src="hsd.js"></script><script src="app.js"></script>
+<script src="media.js"></script><script src="shots.js"></script><script src="sounds.js"></script><script src="spect.js"></script></body></html>

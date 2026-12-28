@@ -1,0 +1,1282 @@
+{
+ "scenes": {
+  "css": {
+   "file": "MnSlChr.usd",
+   "table": "MnSelectChrDataTable",
+   "camera": "0x0",
+   "lights": [
+    "0x4",
+    "0x8"
+   ],
+   "fog": "0xC",
+   "at": {
+    "back": "0x10",
+    "hand": "0x20",
+    "token": "0x30",
+    "menu": "0x40",
+    "ready": "0x50"
+   }
+  }
+ },
+ "font": true,
+ "characters": true,
+ "fighters": {
+  "0": {
+   "code": "Ca",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "0_1": {
+   "code": "Ca",
+   "costume": "Gy",
+   "parts": {
+    "0": 0
+   },
+   "of": "0"
+  },
+  "0_2": {
+   "code": "Ca",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "0"
+  },
+  "0_3": {
+   "code": "Ca",
+   "costume": "Wh",
+   "parts": {
+    "0": 0
+   },
+   "of": "0"
+  },
+  "0_4": {
+   "code": "Ca",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "0"
+  },
+  "0_5": {
+   "code": "Ca",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "0"
+  },
+  "1": {
+   "code": "Dk",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "1_1": {
+   "code": "Dk",
+   "costume": "Bk",
+   "parts": {
+    "0": 0
+   },
+   "of": "1"
+  },
+  "1_2": {
+   "code": "Dk",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "1"
+  },
+  "1_3": {
+   "code": "Dk",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "1"
+  },
+  "1_4": {
+   "code": "Dk",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "1"
+  },
+  "2": {
+   "code": "Fx",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "2_1": {
+   "code": "Fx",
+   "costume": "Or",
+   "parts": {
+    "0": 0
+   },
+   "of": "2"
+  },
+  "2_2": {
+   "code": "Fx",
+   "costume": "La",
+   "parts": {
+    "0": 0
+   },
+   "of": "2"
+  },
+  "2_3": {
+   "code": "Fx",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "2"
+  },
+  "3": {
+   "code": "Gw",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "2": 0,
+    "3": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "4": {
+   "code": "Kb",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "4_1": {
+   "code": "Kb",
+   "costume": "Ye",
+   "parts": {
+    "0": 0
+   },
+   "of": "4"
+  },
+  "4_2": {
+   "code": "Kb",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "4"
+  },
+  "4_3": {
+   "code": "Kb",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "4"
+  },
+  "4_4": {
+   "code": "Kb",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "4"
+  },
+  "4_5": {
+   "code": "Kb",
+   "costume": "Wh",
+   "parts": {
+    "0": 0
+   },
+   "of": "4"
+  },
+  "5": {
+   "code": "Kp",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "5_1": {
+   "code": "Kp",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "5"
+  },
+  "5_2": {
+   "code": "Kp",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "5"
+  },
+  "5_3": {
+   "code": "Kp",
+   "costume": "Bk",
+   "parts": {
+    "0": 0
+   },
+   "of": "5"
+  },
+  "6": {
+   "code": "Lk",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "6_1": {
+   "code": "Lk",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "6"
+  },
+  "6_2": {
+   "code": "Lk",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "6"
+  },
+  "6_3": {
+   "code": "Lk",
+   "costume": "Bk",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "6"
+  },
+  "6_4": {
+   "code": "Lk",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "6"
+  },
+  "7": {
+   "code": "Lg",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "7_1": {
+   "code": "Lg",
+   "costume": "Wh",
+   "parts": {
+    "0": 0
+   },
+   "of": "7"
+  },
+  "7_2": {
+   "code": "Lg",
+   "costume": "Aq",
+   "parts": {
+    "0": 0
+   },
+   "of": "7"
+  },
+  "7_3": {
+   "code": "Lg",
+   "costume": "Pi",
+   "parts": {
+    "0": 0
+   },
+   "of": "7"
+  },
+  "8": {
+   "code": "Mr",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "8_1": {
+   "code": "Mr",
+   "costume": "Ye",
+   "parts": {
+    "0": 0
+   },
+   "of": "8"
+  },
+  "8_2": {
+   "code": "Mr",
+   "costume": "Bk",
+   "parts": {
+    "0": 0
+   },
+   "of": "8"
+  },
+  "8_3": {
+   "code": "Mr",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "8"
+  },
+  "8_4": {
+   "code": "Mr",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "8"
+  },
+  "9": {
+   "code": "Ms",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "9_1": {
+   "code": "Ms",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "9"
+  },
+  "9_2": {
+   "code": "Ms",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "9"
+  },
+  "9_3": {
+   "code": "Ms",
+   "costume": "Bk",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "9"
+  },
+  "9_4": {
+   "code": "Ms",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "9"
+  },
+  "10": {
+   "code": "Mt",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "10_1": {
+   "code": "Mt",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "10"
+  },
+  "10_2": {
+   "code": "Mt",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "10"
+  },
+  "10_3": {
+   "code": "Mt",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "10"
+  },
+  "11": {
+   "code": "Ns",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "11_1": {
+   "code": "Ns",
+   "costume": "Ye",
+   "parts": {
+    "0": 0
+   },
+   "of": "11"
+  },
+  "11_2": {
+   "code": "Ns",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "11"
+  },
+  "11_3": {
+   "code": "Ns",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "11"
+  },
+  "12": {
+   "code": "Pe",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0,
+    "6": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "12_1": {
+   "code": "Pe",
+   "costume": "Ye",
+   "parts": {
+    "0": 0,
+    "2": 0,
+    "4": 0,
+    "5": 0
+   },
+   "of": "12"
+  },
+  "12_2": {
+   "code": "Pe",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0,
+    "6": 0
+   },
+   "of": "12"
+  },
+  "12_3": {
+   "code": "Pe",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0,
+    "6": 0
+   },
+   "of": "12"
+  },
+  "12_4": {
+   "code": "Pe",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "4": 0,
+    "6": 0
+   },
+   "of": "12"
+  },
+  "13": {
+   "code": "Pk",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "13_1": {
+   "code": "Pk",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "13"
+  },
+  "13_2": {
+   "code": "Pk",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "13"
+  },
+  "13_3": {
+   "code": "Pk",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "13"
+  },
+  "14": {
+   "code": "Pp",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "14_1": {
+   "code": "Pp",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "14"
+  },
+  "14_2": {
+   "code": "Pp",
+   "costume": "Or",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "14"
+  },
+  "14_3": {
+   "code": "Pp",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "14"
+  },
+  "15": {
+   "code": "Pr",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "15_1": {
+   "code": "Pr",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "15"
+  },
+  "15_2": {
+   "code": "Pr",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "15"
+  },
+  "15_3": {
+   "code": "Pr",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "15"
+  },
+  "15_4": {
+   "code": "Pr",
+   "costume": "Ye",
+   "parts": {
+    "0": 0
+   },
+   "of": "15"
+  },
+  "16": {
+   "code": "Ss",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "16_1": {
+   "code": "Ss",
+   "costume": "Pi",
+   "parts": {
+    "0": 0
+   },
+   "of": "16"
+  },
+  "16_2": {
+   "code": "Ss",
+   "costume": "Bk",
+   "parts": {
+    "0": 0
+   },
+   "of": "16"
+  },
+  "16_3": {
+   "code": "Ss",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "16"
+  },
+  "16_4": {
+   "code": "Ss",
+   "costume": "La",
+   "parts": {
+    "0": 0
+   },
+   "of": "16"
+  },
+  "17": {
+   "code": "Ys",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "17_1": {
+   "code": "Ys",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "17"
+  },
+  "17_2": {
+   "code": "Ys",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "17"
+  },
+  "17_3": {
+   "code": "Ys",
+   "costume": "Ye",
+   "parts": {
+    "0": 0
+   },
+   "of": "17"
+  },
+  "17_4": {
+   "code": "Ys",
+   "costume": "Pi",
+   "parts": {
+    "0": 0
+   },
+   "of": "17"
+  },
+  "17_5": {
+   "code": "Ys",
+   "costume": "Aq",
+   "parts": {
+    "0": 0
+   },
+   "of": "17"
+  },
+  "18": {
+   "code": "Zd",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "18_1": {
+   "code": "Zd",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "18"
+  },
+  "18_2": {
+   "code": "Zd",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "18"
+  },
+  "18_3": {
+   "code": "Zd",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "18"
+  },
+  "18_4": {
+   "code": "Zd",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "18"
+  },
+  "19": {
+   "code": "Fc",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "19_1": {
+   "code": "Fc",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "19"
+  },
+  "19_2": {
+   "code": "Fc",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "19"
+  },
+  "19_3": {
+   "code": "Fc",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "19"
+  },
+  "20": {
+   "code": "Cl",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "20_1": {
+   "code": "Cl",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "20"
+  },
+  "20_2": {
+   "code": "Cl",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "20"
+  },
+  "20_3": {
+   "code": "Cl",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "20"
+  },
+  "20_4": {
+   "code": "Cl",
+   "costume": "Bk",
+   "parts": {
+    "0": 0,
+    "1": 0,
+    "2": 0
+   },
+   "of": "20"
+  },
+  "21": {
+   "code": "Dr",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "21_1": {
+   "code": "Dr",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "21"
+  },
+  "21_2": {
+   "code": "Dr",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "21"
+  },
+  "21_3": {
+   "code": "Dr",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "21"
+  },
+  "21_4": {
+   "code": "Dr",
+   "costume": "Bk",
+   "parts": {
+    "0": 0
+   },
+   "of": "21"
+  },
+  "22": {
+   "code": "Fe",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "22_1": {
+   "code": "Fe",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "22"
+  },
+  "22_2": {
+   "code": "Fe",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "22"
+  },
+  "22_3": {
+   "code": "Fe",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "22"
+  },
+  "22_4": {
+   "code": "Fe",
+   "costume": "Ye",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "22"
+  },
+  "23": {
+   "code": "Pc",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "23_1": {
+   "code": "Pc",
+   "costume": "Re",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "23"
+  },
+  "23_2": {
+   "code": "Pc",
+   "costume": "Bu",
+   "parts": {
+    "0": 0,
+    "2": 0
+   },
+   "of": "23"
+  },
+  "23_3": {
+   "code": "Pc",
+   "costume": "Gr",
+   "parts": {
+    "0": 0,
+    "3": 0
+   },
+   "of": "23"
+  },
+  "24": {
+   "code": "Gn",
+   "costume": "Nr",
+   "parts": {
+    "0": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "24_1": {
+   "code": "Gn",
+   "costume": "Re",
+   "parts": {
+    "0": 0
+   },
+   "of": "24"
+  },
+  "24_2": {
+   "code": "Gn",
+   "costume": "Bu",
+   "parts": {
+    "0": 0
+   },
+   "of": "24"
+  },
+  "24_3": {
+   "code": "Gn",
+   "costume": "Gr",
+   "parts": {
+    "0": 0
+   },
+   "of": "24"
+  },
+  "24_4": {
+   "code": "Gn",
+   "costume": "La",
+   "parts": {
+    "0": 0
+   },
+   "of": "24"
+  },
+  "25": {
+   "code": "Nn",
+   "costume": "Nr",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1",
+    "Wait"
+   ],
+   "results": [
+    "Win1",
+    "Win2",
+    "Win3",
+    "Selected"
+   ]
+  },
+  "25_1": {
+   "code": "Nn",
+   "costume": "Ye",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "25"
+  },
+  "25_2": {
+   "code": "Nn",
+   "costume": "Aq",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "25"
+  },
+  "25_3": {
+   "code": "Nn",
+   "costume": "Wh",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "of": "25"
+  }
+ }
+}

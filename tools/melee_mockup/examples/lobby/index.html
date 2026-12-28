@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tournament lobby mockup</title>
+<meta name="claude:search" content="Interactive mockup of a lobby menu drawn with a fighting game's own tournament mode models, animations and text: create or join a lobby, player list, rooms, groups, profiles, lobby music, room rules, chat, port doors and confirm windows. Played with a controller or keyboard, 60 frames a second, on a 4:3 screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#07070f;--ink:#eceaf2;--mute:#a19dad;--line:#4a4356;--gold:#ffcb4b;--plate:#2d2630}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+main{max-width:min(1120px,calc((100vh - 150px)*4/3 + 32px));margin:0 auto;padding:16px}
+h1{font-size:20px;line-height:1.2;margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+canvas{display:block;width:100%;aspect-ratio:4/3;background:#000;outline:0;border-radius:2px}
+canvas:focus-visible{box-shadow:0 0 0 2px var(--gold)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--plate);border:1px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:#8d8399}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pad{justify-content:center;margin:12px 0}
+p{margin:8px 0;color:var(--mute);max-width:70ch}kbd{font:inherit;color:var(--ink)}
+#err{color:#ff9c8a}
+</style></head><body><main>
+<header><h1>Tournament lobby mockup</h1><div class="bar" id="jump" aria-label="Go to a screen"></div></header>
+<canvas id="c" width="1280" height="960" tabindex="0" aria-label="The lobby menus, played with the arrow keys, Enter, Escape, X and S"></canvas>
+<p id="err" role="status"></p>
+<div class="bar pad" id="pad" aria-label="Controller buttons"></div>
+<div class="bar pad"><button id="nochar" aria-pressed="false">Connect with no character</button></div>
+<div class="bar"><button id="pause" aria-pressed="false">Pause</button><button id="step">Next frame</button><button id="low" aria-pressed="false">640 x 480</button></div>
+<p>Controller, or keyboard: <kbd>arrows</kbd> stick, <kbd>Enter</kbd> A, <kbd>Esc</kbd> B, <kbd>X</kbd> and <kbd>Y</kbd>, <kbd>S</kbd> START, <kbd>Shift</kbd> L or R, <kbd>1 to 4</kbd> quick chat on the D-pad. On the letter screens you can also type; there Backspace deletes, Tab is START and Esc is B. A second controller plays a guest: START joins or opens their profile, B leaves. Players, rooms and chat are samples, and the page has no sound: Listen only shows what is playing.</p>
+</main>
+<script src="pack.js"></script><script src="hsd.js"></script><script src="app.js"></script>
+<script>
+{
+const cv=document.getElementById("c"),err=document.getElementById("err");let on=true;
+const scr=[["main","Lobby"],["create","Create"],["join","Join"],["lobby","In the lobby"],["res","Match result"],["port","Ports"],["keys","Keyboard"],["c2","Connecting"],["c3","Refused"],["c4","No answer"]];
+const jump=document.getElementById("jump"),pad=document.getElementById("pad");
+jump.innerHTML=scr.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join("");
+pad.innerHTML=[["left","◀","Left"],["up","▲","Up"],["down","▼","Down"],["right","▶","Right"],["a","A","A"],["b","B","B"],["x","X","X"],["y","Y","Y"],["start","START","Start"]].map(([k,n,l])=>`<button data-b="${k}" aria-label="${l}">${n}</button>`).join("");
+window.onJump=s=>jump.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===s));
+jump.onclick=e=>{const k=e.target.dataset.k;if(!k)return;G.box=null;G.wait=0;G.note=null;G.ms=[];if(k==="create"){G.settings=false;go(k)}else if(k==="join")openCode();else if(k[0]==="c"&&k.length===2){openCode();G.kb.v=k==="c3"?"AB3D5F":"K7M2QX";const v=G.kb.v;connect({res:+k[1],code:v,then:()=>{L.code=v;G.host=false;G.set.mu=G.set.mu||4;crew(false);enter()}})}else if(k==="lobby"){G.host=true;crew(true);enter()}else if(k==="res"){G.host=true;crew(true);enter();L.rooms[0].mt=70;L.rooms[1].mt=330}else if(k==="port"){G.host=true;crew(true);openPort(L.rooms[L.rooms.length-1])}else if(k==="keys")openKeys("Say something.","",40,v=>{if(v)L.chat.push([ME,v]);go("lobby")},()=>go("lobby"));else go(k);cv.focus({preventScroll:true})};
+// your profile without a character, playing the Connecting window at once; again gives the character back
+const nc=document.getElementById("nochar"),mine=()=>PR[G.group.find(g=>g.local===1)?.pr??0]||PR[0];let had=null,lastC="c2";
+const ncShow=()=>{const v=String(mine().c<0);if(nc.getAttribute("aria-pressed")!==v){nc.setAttribute("aria-pressed",v);nc.textContent=v==="true"?"Give my character back":"Connect with no character"}};
+nc.onclick=()=>{const p=mine();if(p.c<0){p.c=had?had[0]:2;p.k=had?had[1]:0}else{had=[p.c,p.k];p.c=-1;p.k=0}ncShow();jump.querySelector(`[data-k=${lastC}]`).click()};
+jump.addEventListener("click",e=>{const k=e.target.dataset.k;if(k&&k[0]==="c"&&k.length===2)lastC=k});
+pad.onclick=e=>{const b=e.target.dataset.b;if(b)press(b)};
+document.getElementById("pause").onclick=e=>{on=!on;e.target.setAttribute("aria-pressed",!on)};
+document.getElementById("step").onclick=()=>{on=false;document.getElementById("pause").setAttribute("aria-pressed",true);tick();draw()};
+document.getElementById("low").onclick=e=>{const l=cv.width===1280;cv.width=l?640:1280;cv.height=l?480:960;e.target.setAttribute("aria-pressed",l);draw()};
+addEventListener("keyup",e=>{if(e.key==="Shift")G.fast=0});
+addEventListener("keydown",e=>{if(e.key==="Shift")G.fast=1;if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==="BUTTON"&&(e.key==="Enter"||e.key===" "||e.key==="Tab"))return;
+ const ty=(G.scr==="join"||G.scr==="keys")&&!G.box,m={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",Enter:"a",Escape:"b"};let b=m[e.key];
+ if(!b&&ty){if(e.key==="Backspace")b="b";else if(e.key==="Tab")b="start";else if(e.key.length===1){e.preventDefault();press("char",e.key);return}}
+ if(!b&&!ty)b={x:"x",y:"y",s:"start",Backspace:"b",1:"du",2:"dr",3:"dd",4:"dl"}[e.key.length===1?e.key.toLowerCase():e.key];
+ if(b){e.preventDefault();press(b)}});
+// controllers: standard mapping, first press then repeats
+let first=null;const held={};function pads(){let nth=1;for(const p of navigator.getGamepads?.()||[]){if(!p)continue;if(first===null&&p.buttons.some(b=>b.pressed))first=p.index;const ctl=p.index===first?1:++nth;const B=i=>p.buttons[i]?.pressed,x=p.axes[0]||0,y=p.axes[1]||0;
+ const s={a:B(0),b:B(1),x:B(2),y:B(3),start:B(9),up:y<-.5,down:y>.5,left:x<-.5,right:x>.5,du:B(12),dd:B(13),dl:B(14),dr:B(15)};
+ G.fast=B(4)||B(5)||B(6)||B(7)?1:G.fast===1&&!G.padFast?1:0;G.padFast=B(4)||B(5)||B(6)||B(7);for(const k in s){const h=p.index+k;if(!s[k]){held[h]=0;continue}held[h]=(held[h]||0)+1;let b=k;if(k[0]==="d"&&k.length===2&&G.scr!=="lobby")b={du:"up",dd:"down",dl:"left",dr:"right"}[k];const rep=["up","down","left","right"].includes(b);if(held[h]===1||rep&&held[h]>18&&held[h]%5===0){if(ctl===1||G.scr==="port")press(b);else if(ctl<5)guestPress(b,ctl)}}}}
+(async()=>{try{
+ const z=Uint8Array.from(atob(PACK),c=>c.charCodeAt(0)),b=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+ const n=new DataView(b.buffer).getUint32(0,true),base=4+n;window.D=JSON.parse(new TextDecoder().decode(b.subarray(4,base)));
+ window.gl=cv.getContext("webgl",{alpha:false,antialias:true,preserveDrawingBuffer:true});if(!gl)throw Error("WebGL is off in this browser, and the mockup draws with it.");HSD.init(gl);
+ for(const[w,h,k,o]of D.tex){let p;if(k===4)p=b.slice(base+o,base+o+w*h*4);else{p=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++)p.fill(b[base+o+i],i*4,i*4+4)}HSD.addTex(w,h,p)}
+ FONT=D.font.tex;SIS.init({g:D.font.g,tex:HSD.tex[FONT]});S1=D.scenes[1];S2=D.scenes[2];S3=D.scenes[3];S4=D.scenes[4];go("main");
+ let last=performance.now(),acc=0;const ps=document.createElement("script");ps.src="pics.js";ps.onload=()=>loadPics().catch(e=>err.textContent=e.message);document.body.append(ps);const F=1000/60;const loop=t=>{acc=Math.min(acc+t-last,100);last=t;let k=0;while(acc>=F-.5){acc-=F;if(on){pads();tick();k=1}}if(k)draw();ncShow();requestAnimationFrame(loop)};window.isReady=true;requestAnimationFrame(loop)
+}catch(e){err.textContent=e.message||String(e)}})();
+}
+</script></body></html>

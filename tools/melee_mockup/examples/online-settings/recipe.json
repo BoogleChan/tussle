@@ -1,0 +1,58 @@
+{
+ "scenes": {
+  "menu": {
+   "file": "MnMaAll.usd",
+   "joints": [
+    "MenMainBack_Top",
+    "MenMainPanel_Top",
+    "MenMainConTop_Top",
+    "MenMainCursor_Top",
+    "MenMainConSo_Top",
+    "MenMainConDf_Top",
+    "MenMainConTs_Top",
+    "MenMainConVi_Top",
+    "MenMainConDl_Top",
+    "MenMainConSn_Top",
+    "MenMainConRl_Top",
+    "MenMainCtlVi_Top",
+    "MenMainCursorRl_Top",
+    "MenMainCursorRl03_Top",
+    "MenMainNmRl_Top",
+    "MenMainConEtNw_Top",
+    "MenMainWarCmn_Top",
+    "MenMainLoadSn_Top"
+   ],
+   "camera": "ScMenMain_cam_int1_camera",
+   "lights": "ScMenMain_scene_lights",
+   "fog": "ScMenMain_fog"
+  }
+ },
+ "font": true,
+ "extra": "extra.py",
+ "fighters": {
+  "Marth": {
+   "code": "Ms",
+   "parts": {
+    "0": 0,
+    "1": 0
+   },
+   "match": [
+    "Wait1"
+   ]
+  },
+  "Fox": {
+   "code": "Fx",
+   "match": [
+    "Wait1",
+    "Attack11"
+   ]
+  },
+  "FoxSkin": {
+   "code": "Fx",
+   "costume": "La",
+   "match": [
+    "Wait1"
+   ]
+  }
+ }
+}

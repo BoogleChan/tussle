@@ -1,0 +1,242 @@
+--- a/src/sourceport/game/shim/mu_replay.c
++++ b/src/sourceport/game/shim/mu_replay.c
+@@ -77,6 +77,7 @@
+ static void start_recording(StartMeleeData* data, const u8* msrb);
+ char* getenv(const char* name);
+ 
++int evrec_place(int frame, int port, float* p);
+ int mu_replay_on(void)
+ {
+     return mu_replay_abi_active();
+@@ -309,8 +310,16 @@
+         /* An online match is recorded once InitOnlinePlay has set it up (mu_replay_online_start).
+          * "1": recorded to a .slp (--record-native); "2": recorded for the spectator server only,
+          * the host writes no file (an offline match broadcast, as Slippi Dolphin sends one). */
+-        if (mu_online_pending() || !record || (record[0] != '1' && record[0] != '2') || record[1] != '\0' ||
+-            (gm_GetCurrentGameMode() != GM_VS && gm_GetCurrentGameMode() != GM_DEBUG_VS)) return;
++        (void) record;
++        {   /* EVREC_FIGHT=<p1>:<cpu>:<stage> (console kinds), -1 leaves it */
++            const char* e = getenv("EVREC_FIGHT"); int k[3] = {-1, -1, -1}, j, n = 0, g = 1;
++            for (j = 0; e && *e && n < 3; e++) { if (*e == '-') g = -1; else if (*e == ':') { n++; g = 1; } else { if (k[n] < 0) k[n] = 0; k[n] = g < 0 ? -1 : k[n] * 10 + (*e - '0'); } }
++            for (j = 0; j < 4; j++) {
++                if (data->players[j].slot_type == 0 && k[0] >= 0) { data->players[j].ckind = k[0]; data->players[j].color = 0; }
++                if (data->players[j].slot_type == 1 && k[1] >= 0) { data->players[j].ckind = k[1]; data->players[j].color = 0; }
++            }
++            if (k[2] >= 0) data->rules.stkind = k[2];
++        }
+         finished = 0;
+         emitted_frame = FIRST_FRAME - 1;
+         start_recording(data, NULL);
+@@ -765,7 +774,15 @@
+ 
+     if (!mu_replay_on()) {
+         mu_lab_part_input(fp);   /* the Lab's opponent repeats a part of a replay */
+-        if (recording_active && !fp->is_sleeping) emit_pre_frame(fp);
++        if (recording_active && !fp->is_sleeping) {
++            float p[5];
++            if (!is_follower(fp) && evrec_place(frame_index, fp->player_idx, p)) {
++                fp->cur_pos.x = p[0]; fp->cur_pos.y = p[1];
++                fp->coll_data.cur_pos = fp->cur_pos; fp->coll_data.last_pos = fp->cur_pos;
++                if (p[2] != 0) { fp->facing_dir = p[2]; ftPartSetRotX(fp, 0, 0.0f); }
++            }
++            emit_pre_frame(fp);
++        }
+         return;
+     }
+     if (mu_replay_abi_last_result() != REPLAY_CONTINUE) {
+--- a/src/sourceport/game/shim/mu_replay_abi.c
++++ b/src/sourceport/game/shim/mu_replay_abi.c
+@@ -142,14 +142,15 @@
+     return mu_host->replay_stock_steal(frame, port) != 0;
+ }
+ 
++void evrec_event(unsigned c, const unsigned char* p, unsigned n);
+ void mu_replay_abi_event(unsigned int command, const unsigned char* payload, unsigned int size)
+ {
+-    mu_host->replay_event((uint8_t) command, payload, size);
++    evrec_event(command, payload, size);
+ }
+ 
+ void mu_replay_abi_finished(void)
+ {
+-    mu_host->replay_finished();
++    evrec_event(0xFF, 0, 0);
+ }
+ 
+ void mu_replay_abi_log(const char* text)
+--- a/src/sourceport/game/shim/mu_event_menu.c
++++ b/src/sourceport/game/shim/mu_event_menu.c
+@@ -4,6 +4,7 @@
+  * its own page. L and R go through six tabs; in Characters the stick goes over the stock icons and A into that fighter's
+  * events; A opens the character select, Y the displays (which L did), X the tutorials' code (which R did).
+  * SPDX-License-Identifier: GPL-2.0-or-later */
++char* getenv(const char* name);
+ #include <stdlib.h>
+ #include <string.h>
+ #include <melee/gm/gmevent.h>
+@@ -165,6 +166,11 @@
+             mu_tmce_ev_css_choose(c == 25 ? 19 : c > 18 ? c + 1 : c);
+         }
+     }
++    if (getenv("EVREC_EVENT") && getenv("EVREC_FIGHT")) {
++        const char* f = getenv("EVREC_FIGHT"); int k = 0;
++        while (*f >= '0' && *f <= '9') k = k * 10 + *f++ - '0';
++        mu_tmce_ev_css_choose(k);
++    }
+     sfxForward();
+     gm_801BEB74(me_events[s.event].event);
+     gm_801677E8((s8) mn_802295AC());
+@@ -339,6 +345,11 @@
+         E.row = E.tab == TAB_CHARS ? 0 : E.rows[E.tab];
+     } else {
+         find(mu_tmce_event_page(), event);
++    }
++    if (from_1p && getenv("EVREC_EVENT")) {
++        const char* e = getenv("EVREC_EVENT");
++        E.tab = TAB_CHARS; E.into = 1; E.row = e[0] - '0';
++        for (E.fig = 0; me_who[E.fig].character != (e[2] - '0') * 10 + e[3] - '0'; E.fig++) {}
+     }
+     F.left = F.ready = 0;
+     memset(&E.played, 0, sizeof E.played);
+--- a/src/sourceport/game/shim/mu_entry.c
++++ b/src/sourceport/game/shim/mu_entry.c
+@@ -1,6 +1,5 @@
+ /* The library's entry point, and the host table everything else in the shim calls through. */
+ #include "mu_test_env.h"
+-#include <mu_work.h>
+ #include "mu_host.h"
+ #include "mu_shim.h"
+ 
+@@ -144,16 +143,81 @@
+ int main(void);
+ void __sinit_trigf_c(void);
+ 
++#include <stddef.h>
++void OSReport(const char*,...); extern void* memcpy(void*, const void*, size_t);
++static int32_t f0(int32_t a, void* b){return 0;} static int32_t f3(int32_t a,int32_t b,void* c){return 0;} static int32_t f4(int32_t a,int32_t b,int32_t c,void* d){return 0;} static void fv(const void* a,int32_t b){}
++
++/* the recorder: pads of the match from a script, Slippi's events into a file */
++#undef FILE
++#define FILE void
++void* fopen(const char*, const char*); int fclose(void*); int fflush(void*); int fputc(int, void*); char* fgets(char*, int, void*);
++size_t fwrite(const void*, size_t, size_t, void*); int sscanf(const char*, const char*, ...); extern void* memset(void*, int, size_t);
++int mu_replay_match_frame(void);
++static void (*rec_pads)(MuPadStatus*); static FILE* rec_out; static int rec_on; static int rec_games;
++typedef struct { int f, p, kind; MuPadStatus s; float v[4]; } RecLine;
++static RecLine rec_l[4096]; static int rec_n;
++static void* rec_work(uint32_t* size) { static unsigned char m[13 << 20] __attribute__((aligned(64))); *size = sizeof m; return m; }
++unsigned long strtoul(const char* text, char** end, int base);
++void evrec_event(unsigned c, const unsigned char* p, unsigned n)
++{
++    static int seeded;
++    if (c == 0x36) { rec_on = 1; rec_games++; }
++    if (rec_games == 1 && seeded < 2 && (c == 0x36 || (seeded == 1 && c == 0x3A))) {
++        extern unsigned int* HSD_RandSeedPtr;
++        *HSD_RandSeedPtr = (unsigned) strtoul(getenv("EVREC_SEED") ? getenv("EVREC_SEED") : "1", 0, 0);
++        seeded++;
++    }
++    if (c == 0x39 || c == 0xFF) { if (rec_out) fflush(rec_out); }
++    if (!rec_out || c == 0xFF || rec_games > 1) return;
++    fputc((int) c, rec_out); fputc(n >> 8, rec_out); fputc(n & 255, rec_out); fwrite(p, 1, n, rec_out);
++    if (c == 0x3C) fflush(rec_out);
++}
++int evrec_place(int frame, int port, float* p)
++{
++    int i;
++    for (i = 0; i < rec_n; i++) if (rec_l[i].kind && rec_l[i].f == frame && rec_l[i].p == port) { memcpy(p, rec_l[i].v, 16); return 1; }
++    return 0;
++}
++static void evrec_pads(MuPadStatus out[4])
++{
++    int i, f = mu_replay_match_frame() + 1, port;
++    rec_pads(out);
++    if (!rec_on) return;
++    for (port = 0; port < 4; port++) {
++        const RecLine* b = NULL;
++        for (i = 0; i < rec_n; i++) if (!rec_l[i].kind && rec_l[i].p == port && rec_l[i].f <= f) b = &rec_l[i];
++        if (b) { out[port] = b->s; out[port].err = 0; }
++    }
++}
++static void evrec_init(MuHostApi* t)
++{
++    const char* path = getenv("EVREC_PADS"); const char* o = getenv("EVREC_OUT"); FILE* f; char line[256];
++    rec_pads = t->pad_read; t->pad_read = evrec_pads;
++    if (o) rec_out = fopen(o, "wb");
++    f = path ? fopen(path, "r") : NULL;
++    while (f && fgets(line, sizeof line, f) && rec_n < 4096) {   /* frame port buttons sx sy cx cy l r  |  @ frame port x y facing */
++        RecLine* r = &rec_l[rec_n]; unsigned b; int v[6];
++        memset(r, 0, sizeof *r);
++        if (line[0] == '@') { if (sscanf(line + 1, "%d %d %f %f %f", &r->f, &r->p, &r->v[0], &r->v[1], &r->v[2]) == 5) { r->kind = 1; rec_n++; } continue; }
++        if (sscanf(line, "%d %d %x %d %d %d %d %d %d", &r->f, &r->p, &b, v, v+1, v+2, v+3, v+4, v+5) == 9) {
++            r->s.button = (uint16_t) b; r->s.stick_x = (int8_t) v[0]; r->s.stick_y = (int8_t) v[1]; r->s.sub_x = (int8_t) v[2]; r->s.sub_y = (int8_t) v[3];
++            r->s.trigger_l = (uint8_t) v[4]; r->s.trigger_r = (uint8_t) v[5]; r->s.analog_a = b & 0x100 ? 255 : 0; r->s.analog_b = b & 0x200 ? 255 : 0; rec_n++;
++        }
++    }
++    if (f) fclose(f);
++}
+ MU_EXPORT int32_t mu_game_entry(const MuHostApi* host, MuGameApi* game)
+ {
+-    if (!host || host->version != MU_HOST_API_VERSION || !game)
++    if (!host || host->version < 60 || !game)
+         return -1;
+     /* The console runs the .ctors table before main. The native DLL loader does not run this
+      * console-specific SECTION_CTORS table, so initialize MSL's range-reduction constants here.
+      * Without them HSD_MtxSRT's sinf/cosf disagree with the authored-pose sampler. */
+     __sinit_trigf_c();
+-    mu_host = host;
+-    mu_work_init();   /* before anything draws or reads */
++    { static MuHostApi t; unsigned v = host->version; 
++      memcpy(&t, host, v >= MU_HOST_API_VERSION ? sizeof t : v >= 71 ? offsetof(MuHostApi, controllers_menu) + sizeof(void*) : v >= 69 ? offsetof(MuHostApi, video_menu) + sizeof(void*) : offsetof(MuHostApi, sound_menu));
++      if (v < 72) t.work_memory = rec_work; if (v < 71) t.controllers_menu = (void*) f4; if (v < 69) t.video_menu = (void*) f4; if (v < 66) t.sound_menu = (void*) f4; if (v < 67) t.lobby_profile = (void*) f3;
++      evrec_init(&t); t.version = MU_HOST_API_VERSION; mu_host = &t; { extern int host_version_seen; host_version_seen = (int) v; } }
+     game->version = MU_GAME_API_VERSION;
+     game->run = mu_run;
+     game->retrace = mu_retrace_from_host;
+@@ -194,6 +258,7 @@
+ 
+ static int32_t mu_run(void)
+ {
++    { void mu_work_init(void); mu_work_init(); }
+     mu_fill_from_dol();   /* the font atlases the sources take from the retail binary */
+     mu_dump_stock_icon_map();
+     mu_general_codes_boot();   /* before main: Legacy applies its code set ahead of the game */
+@@ -287,3 +352,5 @@
+         mu_host->native_pose_snapshot(&stepped);
+     }
+ }
++
++int host_version_seen;
+--- a/src/sourceport/game/training_ce/src/slalom.c
++++ b/src/sourceport/game/training_ce/src/slalom.c
+@@ -208,6 +208,13 @@
+ static void Pole_Think(GOBJ *pole_gobj) {
+     JOBJ *pole_jobj = pole_gobj->hsd_object;
+     PoleData *pole_data = pole_gobj->userdata;
++    {
++        extern void evrec_event(unsigned c, const unsigned char* p, unsigned n);
++        extern int mu_replay_match_frame(void);
++        int f = mu_replay_match_frame() + 1, x = (int) (pole_data->pos.X * 100.f);
++        unsigned char b[7] = { f >> 24, f >> 16, f >> 8, f, x >> 8, x, pole_data->state | (pole_gobj == active_pole_gobj ? 16 : 0) };
++        evrec_event(0x50, b, 7);
++    }
+ 
+     // update anim
+     JOBJ_AnimAll(pole_jobj);
+--- a/src/sourceport/game/training_ce/native/legacy_ledgestall.c
++++ b/src/sourceport/game/training_ce/native/legacy_ledgestall.c
+@@ -42,8 +42,15 @@
+ }
+ 
+ /* Ledgestall_UpdateLavaPosition: f1 = the lava's Y */
++extern void evrec_event(unsigned c, const unsigned char* p, unsigned n);
++extern int mu_replay_match_frame(void);
+ static void Ledgestall_UpdateLavaPosition(float y)
+ {
++    {
++        int f = mu_replay_match_frame() + 1, v = (int) (y * 100.f);
++        unsigned char b[6] = { f >> 24, f >> 16, f >> 8, f, v >> 8, v };
++        evrec_event(0x51, b, 6);
++    }
+     /* Get Lava map_gobj and its JObj */
+     JOBJ *jobj = Stage_GetMapGObjJObj(Stage_GetMapGObj(8), 0);
+     /* Update JObj Y position (the jobj sits 55 below the lava's surface) */

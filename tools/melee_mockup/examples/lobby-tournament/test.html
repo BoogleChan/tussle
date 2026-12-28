@@ -1,0 +1,23 @@
+<script src="bracket.js"></script><pre id=o></pre><script>
+// every format, 2 to 64 entrants, random results, people leaving, results put back
+let bad=[],N=0,rnd=(s=>()=>(s=Math.imul(s^s>>>15,2246822507)+1013904223|0,(s>>>0)/4294967296))(7);
+const fail=(w,o,n)=>{if(bad.length<20)bad.push(w+" "+JSON.stringify(o)+" n="+n)};
+function run(n,o,q){N++;const T=TOUR.create(n,o),lost=Array(n).fill(0);let k=0,moves=0,left=0;
+ while(!T.over){const R=T.M.filter(TOUR.ready);if(!R.length){fail("stuck",o,n);return}if(++k>3000){fail("endless",o,n);return}
+  if(o.fmt!==2&&o.fmt!==4){const c={};}const m=R[rnd()*R.length|0];if(m.e[0]===m.e[1])fail("self",o,n);
+  if(q&&rnd()<.03&&left<n-1){const e=rnd()*n|0;if(!T.out.has(e)){left++;TOUR.leave(T,e);continue}}
+  TOUR.report(T,m.id,rnd()<.5?0:1,[2,rnd()*2|0]);
+  if(q&&rnd()<.1){const D=T.M.filter(m=>TOUR.canUndo(T,m.id));if(D.length)TOUR.undo(T,D[rnd()*D.length|0].id)}}
+ const P=TOUR.places(T);if(P.length!==n||new Set(P.map(p=>p.e)).size!==n)fail("places "+P.length,o,n);
+ if(new Set(T.M.map(m=>m.id)).size!==T.M.length)fail("ids",o,n);if(!q){T.M.forEach(m=>{if(!m.off&&!m.bye&&m.br!=="P")lost[m.e[1-m.win]]++});
+ const real=T.M.filter(m=>!m.off).length;if(o.fmt===0&&real!==n-1+(o.third&&n>3?1:0))fail("count "+real,o,n);if(o.fmt===1){if(real!==2*n-2&&real!==2*n-1)fail("count "+real,o,n);const c=TOUR.champion(T);lost.forEach((l,e)=>{if(e!==c&&(l<1||l>2||o.reset&&l!==2))fail("lost "+l,o,n);if(e===c&&l>1)fail("champ lost "+l,o,n)})}
+ if(o.fmt===2&&real!==n*(n-1)/2*(o.twice?2:1))fail("rr "+real,o,n);
+ if(o.fmt===2||o.fmt===3||o.fmt===4){const s={};T.M.forEach(m=>{if(m.br!=="P")return;m.e.forEach(e=>{if(e<0)return;const k=m.rd+":"+e;if(s[k])fail("twice in a round",o,n);s[k]=1})})}
+ if(o.fmt===3){let r=0;const s=new Set();T.M.forEach(m=>{if(m.bye)return;const k=[...m.e].sort((a,b)=>a-b).join();if(s.has(k))r++;s.add(k)});if(r)rem[n]=(rem[n]||0)+r;const by={};T.M.forEach(m=>{if(m.bye)by[m.e[0]]=(by[m.e[0]]||0)+1});if(Object.values(by).some(v=>v>1))fail("two byes",o,n)}}
+ T.M.forEach(m=>{if(m.br!=="P"&&!(TOUR.top(T,m)>=2&&TOUR.top(T,m)<=n))fail("top",o,n);if(!TOUR.roundName(T,m)||!m.no&&!m.bye)fail("name",o,n)});return T}
+// how many are left when each round is played: counted from the results themselves, on full brackets
+const tops=(n,o)=>{const T=TOUR.create(n,o),c={};T.M.forEach(m=>{const k=m.br+TOUR.top(T,m);c[k]=(c[k]||0)+1});return c};
+const rem={};let same=0;
+for(let n=2;n<=64;n+=n<32?1:8)for(let t=0;t<(n>32?4:12);t++)for(const q of[0,1]){for(const third of[0,1])run(n,{fmt:0,third},q);for(const reset of[0,1])run(n,{fmt:1,reset},q);if(n<=16)for(const twice of[0,1])run(n,{fmt:2,twice},q);for(const rounds of[0,3,5])run(n,{fmt:3,rounds},q);
+ for(const pool of[3,4,6])for(const adv of[1,2])if(n>=6){const T=run(n,{fmt:4,pool,adv,dbl:t%2,reset:1},q);if(T&&!q)T.M.filter(m=>m.br==="W"&&m.s[0].e!==undefined&&m.s[1].e!==undefined).forEach(m=>{const p=e=>T.pools.findIndex(q=>q.includes(e));if(p(m.e[0])===p(m.e[1]))same++})}}
+window.R={d16:tops(16,{fmt:1,reset:1}),s64:tops(64,{fmt:0,third:1}),d64:tops(64,{fmt:1}),d6:tops(6,{fmt:1}),N,bad,rem,same};o.textContent=JSON.stringify(R,null,1)</script>

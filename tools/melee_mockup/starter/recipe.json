@@ -1,0 +1,9 @@
+{
+  "scenes": {
+    "tour1": {"file": "GmTou1p.usd"},
+    "tour2": {"file": "GmTou2p.usd", "models": [1, 4, 6, 9]},
+    "tour4": {"file": "GmTou4p.usd", "models": [10, 12]}
+  },
+  "font": true,
+  "characters": true
+}

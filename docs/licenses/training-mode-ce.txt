@@ -1,0 +1,8 @@
+Training Mode - Community Edition
+
+Training CE runs the events of Training Mode - Community Edition natively: its C source and its art are in
+src/sourceport/game/training_ce, and the game-side changes its PowerPC patches make are written as C at the same
+points in the game's source (first ported by Melee Unlocked).
+
+Training Mode - Community Edition is by UnclePunch and contributors. Its repository carries no license.
+https://github.com/AlexanderHarrison/TrainingMode-CommunityEdition

@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Cosmetics: the stock icons' labels, to look at (tools/cosmetics/icon_labels.py writes the data in). SPDX-License-Identifier: GPL-2.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><title>Stock icon and portrait labels</title>
+<style>
+  body { background: #17181c; color: #e6e6ea; font: 14px/1.4 "Segoe UI", sans-serif; margin: 18px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { color: #a9abb3; max-width: 980px; margin: 4px 0 14px; }
+  .card { background: #202227; border-radius: 8px; padding: 12px; margin: 0 0 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 8px; } .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+  canvas, img.icon, img.portrait { image-rendering: pixelated; background: #2c2e35; border-radius: 4px; }
+  img.model { height: 240px; background: #000; border-radius: 4px; } img.icon { width: 240px; height: 240px; } img.portrait { height: 282px; background: #2c2e35; border-radius: 4px; }
+  .legend span { display: inline-block; margin: 0 12px 4px 0; white-space: nowrap; } .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; }
+  .note { color: #e0b060; font-size: 13px; margin-top: 6px; } pre { color: #a9abb3; font-size: 12px; margin: 8px 0 0; max-height: 160px; overflow: auto; }
+  .cap { color: #a9abb3; font-size: 12px; text-align: center; }
+</style></head><body>
+<h1>Stock icon and portrait labels</h1>
+<p>Each stock icon as on the disc in every costume it stands for (a portrait: in one), then what each pixel was labelled as showing (black: nothing a skin changes).
+Where the check was run: the model and the icon as on the disc, and with every material of the costume painted a color of its own. A part of the picture should have the color its thing has on the model.
+The notes list where a vanilla icon is not its own model's color (icons painted in a costume's theme).</p>
+<div id="all"></div>
+<script>
+const DATA = /*DATA*/;
+const PAL = ["#e62828","#28c83c","#3c5aff","#fadc28","#dc3cdc","#28dcdc","#ff8c1e","#965a28","#ffffff","#787878","#146e14","#781e8c","#ffaabe","#aaff96","#3c3c8c","#c8c878","#5aa0c8"];
+function sized(e, scale) { const c = document.createElement("canvas"); c.width = e.width || 24; c.height = e.height || 24; c.style.width = c.width * scale + "px"; c.style.height = c.height * scale + "px"; return c; }
+function icon(e, hex, scale) { const c = sized(e, scale), g = c.getContext("2d"), d = g.createImageData(c.width, c.height); for (let i = 0; i < c.width * c.height * 4; ++i) d.data[i] = parseInt(hex.substr(i * 2, 2), 16); g.putImageData(d, 0, 0); return c; }
+function map(e, scale) { const c = sized(e, scale), g = c.getContext("2d"), letters = Object.keys(e.legend); for (let y = 0; y < c.height; ++y) for (let x = 0; x < c.width; ++x) { const ch = e.rows[y][x]; if (ch === " ") continue; g.fillStyle = ch === "." ? "#000" : PAL[letters.indexOf(ch) % PAL.length]; g.fillRect(x, y, 1, 1); } return c; }
+function fig(node, text) { const d = document.createElement("div"); d.appendChild(node); const c = document.createElement("div"); c.className = "cap"; c.textContent = text; d.appendChild(c); return d; }
+for (const e of DATA) {
+  const card = document.createElement("div"); card.className = "card";
+  const h = document.createElement("h2"); h.textContent = e.fighter + (e.portrait ? ": portrait" : ": stock icon") + (e.costume < 0 ? "" : ", costume " + (e.costume + 1)); card.appendChild(h);
+  const row = document.createElement("div"); row.className = "row";
+  for (const k of Object.keys(e.icons)) row.appendChild(fig(icon(e, e.icons[k], e.portrait ? 2 : 5), "costume " + (+k + 1)));
+  row.appendChild(fig(map(e, e.portrait ? 2 : 10), "labels"));
+  card.appendChild(row);
+  const legend = document.createElement("div"); legend.className = "legend"; legend.style.marginTop = "8px";
+  Object.keys(e.legend).forEach((l, i) => { const s = document.createElement("span"); s.innerHTML = '<i style="background:' + PAL[i % PAL.length] + '"></i>'; s.appendChild(document.createTextNode(e.legend[l])); legend.appendChild(s); });
+  card.appendChild(legend);
+  if (e.check) { const r2 = document.createElement("div"); r2.className = "row"; r2.style.marginTop = "10px";
+    const pic = e.portrait ? "portrait" : "icon";
+    for (const [name, cls, text] of [["model_was", "model", "model, as on the disc"], [pic + "_was", pic, pic + ", as on the disc"], ["model_new", "model", "model, every material a color"], [pic + "_new", pic, pic + ", for that skin"]]) { const im = document.createElement("img"); im.className = cls; im.src = e.check + name + ".png"; r2.appendChild(fig(im, text)); }
+    card.appendChild(r2); if (e.said) { const pre = document.createElement("pre"); pre.textContent = e.said; card.appendChild(pre); } }
+  for (const a of e.apart) { const n = document.createElement("div"); n.className = "note"; n.textContent = a[0] + (a[1] === null ? "" : " in costume " + (a[1] + 1)) + ": " + a[2]; card.appendChild(n); }
+  document.getElementById("all").appendChild(card);
+}
+</script></body></html>

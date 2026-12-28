@@ -1,0 +1,13 @@
+{
+ "scenes": {
+  "menu": {
+   "file": "MnMaAll.usd",
+   "joints": ["MenMainBack_Top", "MenMainPanel_Top", "MenMainConTop_Top", "MenMainCursor_Top"],
+   "camera": "ScMenMain_cam_int1_camera",
+   "lights": "ScMenMain_scene_lights",
+   "fog": "ScMenMain_fog"
+  }
+ },
+ "font": true,
+ "extra": "extra.py"
+}
